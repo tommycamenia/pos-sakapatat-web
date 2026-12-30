@@ -1,6 +1,7 @@
-import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 const manifest = JSON.parse(await readFile('.openai/hosting.json', 'utf8'))
 if (!manifest.project_id || manifest.d1 !== 'DB') throw new Error('Site identity and DB binding are required')
+
 const assets = {}
 for (const [route, path, mime] of [
   ['/', 'public/index.html', 'text/html'],
@@ -9,7 +10,14 @@ for (const [route, path, mime] of [
 ]) {
   assets[route] = [mime, await readFile(path, 'utf8')]
 }
+
+const sources = await Promise.all(['menu.js', 'worker/pos.js', 'worker/index.js'].map(path => readFile(path, 'utf8')))
+const [menu, core, worker] = sources.map(source => source.replace(/^import .*\n/gm, ''))
+const entry = [
+  'const assets = ' + JSON.stringify(assets),
+  menu.replace(/^export /gm, ''),
+  core.replace(/^export /gm, ''),
+  worker,
+].join('\n\n')
 await mkdir('dist/server', { recursive: true })
-for (const name of ['index.js', 'pos.js']) await copyFile('worker/' + name, 'dist/server/' + name)
-await copyFile('menu.js', 'dist/menu.js')
-await writeFile('dist/server/assets.js', 'export default ' + JSON.stringify(assets) + '\n')
+await writeFile('dist/server/index.js', entry)
