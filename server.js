@@ -10,6 +10,7 @@ const files = new Map([
   ['/', ['index.html', 'text/html']],
   ['/app.js', ['app.js', 'text/javascript']],
   ['/styles.css', ['styles.css', 'text/css']],
+  ['/sakapatat-logo.jpeg', ['sakapatat-logo.jpeg', 'image/jpeg']],
 ])
 const publicDir = fileURLToPath(new URL('./public/', import.meta.url))
 const methods = ['tunai', 'qris', 'kartu']
@@ -218,7 +219,7 @@ export function createPosServer(databasePath = process.env.POS_DB ?? 'data/pos.s
       }
       if (req.method === 'GET' && files.has(path)) {
         const [name, type] = files.get(path)
-        res.writeHead(200, { 'Content-Type': type + '; charset=utf-8', 'Cache-Control': 'no-cache' })
+        res.writeHead(200, { 'Content-Type': type.startsWith('text/') ? type + '; charset=utf-8' : type, 'Cache-Control': 'no-cache' })
         return res.end(readFileSync(resolve(publicDir, name)))
       }
       return send(404, { error: 'Halaman tidak ditemukan.' })

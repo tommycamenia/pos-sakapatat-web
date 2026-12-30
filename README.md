@@ -28,6 +28,8 @@ Katalog adalah pilihan produk dari [menu restoran](https://online.fliphtml5.com/
 
 Kasir mencatat QRIS dan kartu setelah konfirmasi pada aplikasi merchant atau terminal EDC. Integrasi pembayaran, inventaris, izin per petugas, refund, dan mode offline berada di luar MVP ini. Server terikat ke localhost secara default karena demo belum memiliki autentikasi.
 
+Logo outlet bersumber dari [profil resmi Sakapatat Semarang](https://linktr.ee/sakapatatsemarang).
+
 ## Verifikasi
 
 ```sh

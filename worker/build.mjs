@@ -7,8 +7,10 @@ for (const [route, path, mime] of [
   ['/', 'public/index.html', 'text/html'],
   ['/app.js', 'public/app.js', 'text/javascript'],
   ['/styles.css', 'public/styles.css', 'text/css'],
+  ['/sakapatat-logo.jpeg', 'public/sakapatat-logo.jpeg', 'image/jpeg'],
 ]) {
-  assets[route] = [mime, await readFile(path, 'utf8')]
+  const encoding = mime.startsWith('text/') ? 'utf8' : 'base64'
+  assets[route] = [mime, await readFile(path, encoding), encoding]
 }
 
 const sources = await Promise.all(['menu.js', 'worker/pos.js', 'worker/index.js'].map(path => readFile(path, 'utf8')))

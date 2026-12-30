@@ -66,8 +66,11 @@ export default {
       }
       if (request.method === 'POST' && path === '/api/actions') return await action(env.DB, request)
       if (request.method === 'GET' && Object.hasOwn(assets, path)) {
-        const [mime, content] = assets[path]
-        return new Response(content, { headers: { 'Content-Type': mime + '; charset=utf-8', 'Cache-Control': 'no-cache' } })
+        const [mime, content, encoding] = assets[path]
+        const textAsset = encoding === 'utf8'
+        const body = textAsset ? content : Uint8Array.from(atob(content), char => char.charCodeAt(0))
+        const type = textAsset ? mime + '; charset=utf-8' : mime
+        return new Response(body, { headers: { 'Content-Type': type, 'Cache-Control': 'no-cache' } })
       }
       return result({ error: 'Halaman tidak ditemukan.' }, 404)
     } catch (error) {

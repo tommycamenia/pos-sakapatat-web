@@ -131,8 +131,7 @@ function render() {
     <div class="shell">
       <aside class="sidebar">
         <a class="brand" href="#meja" aria-label="Sakapatat POS, denah meja">
-          <span class="brand-mark" aria-hidden="true">S</span>
-          <span><strong>SAKAPATAT<span>.</span></strong><small>BEER GARDEN</small></span>
+          <img src="/sakapatat-logo.jpeg" alt="Sakapatat Semarang" width="154" height="96">
         </a>
         <div class="outlet"><span class="outlet-icon" aria-hidden="true">⌂</span><span><strong>Semarang</strong><small>Diponegoro 24, Candisari</small></span></div>
         <nav aria-label="Navigasi utama">

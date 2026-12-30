@@ -37,14 +37,8 @@ small { color: var(--muted); }
   position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column;
   background: var(--dark); color: #f5f3e8; padding: 30px 16px 19px;
 }
-.brand { display: flex; align-items: center; gap: 10px; margin: 0 5px 31px; }
-.brand-mark {
-  width: 40px; height: 40px; flex: 0 0 40px; border-radius: 50%; display: grid; place-items: center;
-  background: #ed8056; color: #24291f; font: 900 30px/.9 Georgia, serif; transform: rotate(-9deg);
-}
-.brand strong { display: block; font-size: 19px; font-weight: 850; letter-spacing: -.06em; line-height: 1.05; }
-.brand strong span { color: #ed8056; }
-.brand small { display: block; margin-top: 5px; font-size: 9px; letter-spacing: .21em; color: #d1d3c4; }
+.brand { display: block; width: fit-content; margin: 0 5px 22px; border-radius: 8px; }
+.brand img { display: block; width: 154px; height: 96px; object-fit: cover; border-radius: inherit; }
 .outlet { border: 1px solid var(--dark-line); border-radius: 10px; padding: 12px 10px; display: flex; align-items: center; gap: 9px; }
 .outlet-icon { color: #ed8056; font-size: 20px; }
 .outlet strong, .sidebar-bottom strong { display: block; font-size: 13px; overflow-wrap: anywhere; }
@@ -204,9 +198,8 @@ dialog .form-error { color: #8e2e19; margin-top: 6px; font-size: 12px; }
 @media (max-width: 920px) {
   .shell { grid-template-columns: 162px minmax(0, 1fr); }
   .sidebar { padding-inline: 10px; }
-  .brand { gap: 7px; margin-inline: 0; }
-  .brand strong { font-size: 16px; }
-  .brand-mark { flex-basis: 32px; width: 32px; height: 32px; font-size: 25px; }
+  .brand { margin-inline: 0; }
+  .brand img { width: 136px; height: 85px; }
   .main, .topbar, footer { padding-inline: 15px; }
   .columns { grid-template-columns: minmax(0, 1fr) minmax(230px, 37%); gap: 10px; }
 }
@@ -214,6 +207,7 @@ dialog .form-error { color: #8e2e19; margin-top: 6px; font-size: 12px; }
   .shell { display: block; }
   .sidebar { height: auto; position: static; padding: 12px; gap: 10px; }
   .brand { margin: 0; }
+  .brand img { width: 106px; height: 66px; }
   .outlet, .sidebar-bottom, .nav-label { display: none; }
   nav { display: flex; flex-wrap: wrap; gap: 3px; }
   .nav-link, .nav-link + .nav-link { margin: 0; min-height: 34px; padding: 5px 6px; gap: 3px; font-size: 11px; }
