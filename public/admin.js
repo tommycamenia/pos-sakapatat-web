@@ -1,10 +1,9 @@
 const content = document.querySelector('#admin-content')
 const notice = document.querySelector('#admin-notice')
-const roles = ['admin', 'supervisor', 'kasir', 'pelayan', 'dapur', 'bar']
 const date = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', dateStyle: 'medium', timeStyle: 'short' })
 const rupiah = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 })
 let data
-let tab = 'staff'
+let tab = 'menu'
 let selected
 let busy = false
 
@@ -23,6 +22,7 @@ async function request(url, body) {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   } : { cache: 'no-store' })
   const result = await response.json()
+  if (response.status === 401) location.replace('/login')
   if (!response.ok) throw Object.assign(new Error(result.error ?? 'Permintaan gagal.'), { status: response.status })
   return result
 }
@@ -36,9 +36,6 @@ function formFields(record) {
   const item = record ?? {}
   const key = field('id', 'Kode', item.id, 'required maxlength="40" pattern="[A-Za-z0-9][A-Za-z0-9_\\-]{0,39}"' + (record ? ' readonly' : ''))
   const active = checkbox(item.active ?? true)
-  if (tab === 'staff') return field('email', 'Email akun ChatGPT', item.email,
-    'type="email" required maxlength="254"' + (record ? ' readonly' : '')) +
-    field('name', 'Nama staf', item.display_name, 'required maxlength="80"') + choices('role', 'Peran', roles, item.role ?? 'pelayan') + active
   if (tab === 'tables') return key + field('area', 'Area', item.area, 'required maxlength="50"') +
     field('seats', 'Jumlah kursi', item.seats ?? 4, 'type="number" required min="1" max="50"') + active
   return key + field('name', 'Nama menu', item.name, 'required maxlength="100"') +
@@ -64,21 +61,20 @@ function render() {
     return
   }
   const items = data[tab]
-  const record = items.find(item => (item.email ?? item.id) === selected)
-  const title = { staff: 'Staf', menu: 'Menu & harga', tables: 'Meja' }[tab]
+  const record = items.find(item => item.id === selected)
+  const title = { menu: 'Menu & harga', tables: 'Meja' }[tab]
   const description = {
-    staff: 'Gunakan email akun ChatGPT staf. Pemilik juga perlu memberi akun tersebut akses ke Site produksi melalui pengaturan berbagi GPT Sites.',
     menu: 'Harga baru berlaku untuk pesanan yang dikirim setelah perubahan.',
     tables: 'Meja dengan tagihan terbuka harus diselesaikan sebelum dinonaktifkan.',
   }[tab]
   content.innerHTML = `<div class="columns">
     <section class="panel"><div class="panel-head"><div><h2>${title}</h2><small>${description}</small></div><button type="button" class="button secondary" data-new>Tambah</button></div>
     ${items.map(item => {
-      const caption = item.email ? item.email + ' · ' + item.role : item.area ?
+      const caption = item.area ?
         item.area + ' · ' + item.seats + ' kursi' : item.category + ' · ' + (item.price ? rupiah.format(item.price) : item.variants.length + ' varian')
-      return `<div class="report-row"><div><strong>${escape(item.display_name ?? item.name ?? item.id)}</strong>
+      return `<div class="report-row"><div><strong>${escape(item.name ?? item.id)}</strong>
       <small>${escape(caption)} · ${item.active ? 'Aktif' : 'Nonaktif'}</small></div>
-      <button class="button secondary compact" data-edit="${escape(item.email ?? item.id)}">Edit</button></div>`
+      <button class="button secondary compact" data-edit="${escape(item.id)}">Edit</button></div>`
     }).join('') || '<p class="summary">Belum ada data.</p>'}</section>
     <section class="panel"><div class="panel-head"><h2>${record ? 'Edit' : 'Tambah'} ${title.toLowerCase()}</h2></div>
     <form class="admin-form">${formFields(record)}<button class="button primary" type="submit">Simpan</button></form></section>
@@ -107,21 +103,17 @@ content.addEventListener('submit', async event => {
   submit.disabled = true
   notice.textContent = ''
   try {
-    if (tab === 'staff') {
-      await request('/api/admin', { ...values, active: !!values.active })
-    } else {
-      const variants = lines(values.variants).map(line => {
-        const [id, name, price, extra] = line.split('|').map(part => part.trim())
-        if (!id || !name || !price || extra !== undefined) throw new Error('Gunakan format kode | nama | harga untuk setiap varian.')
-        return { id, name, price: Number(price) }
-      })
-      await request('/api/actions', {
-        ...values, active: !!values.active, seats: Number(values.seats), price: Number(values.price),
-        variants, options: lines(values.options), action: tab === 'tables' ? 'save-table' : 'save-product',
-        requestId: crypto.randomUUID(), version: data.version,
-      })
-    }
-    selected = values.email ?? values.id
+    const variants = lines(values.variants).map(line => {
+      const [id, name, price, extra] = line.split('|').map(part => part.trim())
+      if (!id || !name || !price || extra !== undefined) throw new Error('Gunakan format kode | nama | harga untuk setiap varian.')
+      return { id, name, price: Number(price) }
+    })
+    await request('/api/actions', {
+      ...values, active: !!values.active, seats: Number(values.seats), price: Number(values.price),
+      variants, options: lines(values.options), action: tab === 'tables' ? 'save-table' : 'save-product',
+      requestId: crypto.randomUUID(), version: data.version,
+    })
+    selected = values.id
     await refresh()
     notice.textContent = 'Perubahan tersimpan.'
   } catch (error) {

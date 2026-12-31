@@ -4,12 +4,13 @@ MVP untuk operasional dine-in Sakapatat Beer Garden, Jl. Diponegoro No. 24, Sema
 
 ## Produksi
 
-Branch `production` menerbitkan Worker ke GPT Site privat dengan database D1 khusus produksi. Katalog, meja, dan transaksi dimulai kosong. Pemilik Site menjadi admin awal melalui `POS_OWNER_EMAIL` yang dikonfigurasi sebagai secret Sites. Identitas staf ditangani oleh login ChatGPT.
+Branch `production` menerbitkan Worker ke GPT Site publik dengan database D1 khusus produksi. Untuk mengakses transaksi dan panel admin, masuk dengan username `admin`. Login memakai verifier yang dikonfigurasi melalui secret `POS_ADMIN_VERIFIER` di Sites dan sesi yang disimpan di D1.
 
-1. Tambahkan email staf dan perannya di **Panel Admin → Staf**. Berikan akses Site kepada email yang sama lewat pengaturan berbagi GPT Sites. Kedua izin dibutuhkan.
-2. Masukkan menu, harga, dan meja yang sudah disahkan di panel admin. Shift pertama memerlukan setidaknya satu meja dan satu menu aktif.
-3. Gunakan **Panel Admin → Audit** untuk melihat 100 aktivitas terakhir. Database mencatat perubahan staf, master data, dan aksi operasional yang berhasil. Penonaktifan akun menghentikan akses aplikasi pada permintaan berikutnya.
-4. Kasir mencatat QRIS dan kartu setelah memverifikasi perangkat merchant. Pengaturan pajak, service charge, refund, dan integrasi printer outlet masih perlu diselesaikan sebelum memakai POS untuk transaksi nyata.
+Untuk rotasi, buat salt acak 32 byte dan verifier PBKDF2-HMAC-SHA256 dengan 100.000 iterasi dan hasil 32 byte. Simpan sebagai `<salt-hex>:<verifier-hex>` di secret Sites lalu terbitkan ulang. Rotasi mengakhiri sesi sebelumnya.
+
+1. Masukkan menu, harga, dan meja yang sudah disahkan di panel admin. Shift pertama memerlukan setidaknya satu meja dan satu menu aktif.
+2. Buka **Panel Admin → Audit** untuk melihat 100 aktivitas terakhir. Pada mode satu akun, audit mencatat akun admin yang digunakan.
+3. Kasir mencatat QRIS dan kartu setelah memverifikasi perangkat merchant. Pengaturan pajak, service charge, refund, dan integrasi printer outlet masih perlu diselesaikan sebelum memakai POS untuk transaksi nyata.
 
 ## Menjalankan demo lokal
 

@@ -1,21 +1,23 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
+import { pbkdf2Sync } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 import { test } from 'node:test'
 
-test('production authorizes staff, separates menus and stations, and audits each accepted mutation once', async () => {
+test('production uses local admin sessions, rejects anonymous access, and audits mutations', async () => {
   execFileSync(process.execPath, ['worker/build.mjs'])
   const { default: worker } = await import('../dist/server/index.js')
   const sqlite = new DatabaseSync(':memory:')
-  for (const file of ['0000_pos.sql', '0001_staff.sql']) sqlite.exec(readFileSync('drizzle/' + file, 'utf8'))
+  for (const file of ['0000_pos.sql', '0001_staff.sql', '0002_admin_login.sql']) sqlite.exec(readFileSync('drizzle/' + file, 'utf8'))
   const DB = {
     prepare(sql) {
       const statement = sqlite.prepare(sql)
       const bind = (...values) => ({
         first: async () => statement.get(...values),
         all: async () => ({ results: statement.all(...values) }),
-        run: () => ({ meta: statement.run(...values) }),
+        run: () => sql.includes('RETURNING') ?
+          { results: statement.all(...values) } : { meta: statement.run(...values) },
       })
       return { ...bind(), bind }
     },
@@ -31,68 +33,58 @@ test('production authorizes staff, separates menus and stations, and audits each
       }
     },
   }
-  const env = { DB, POS_OWNER_EMAIL: 'owner@example.test' }
-  const send = async (path, user, body, id = user) => {
-    const headers = { 'Content-Type': 'application/json' }
-    if (user) {
-      headers['oai-authenticated-user-id'] = id
-      headers['oai-authenticated-user-email'] = user + '@example.test'
+  const password = 'test-only-long-password'
+  const salt = Buffer.alloc(32, 5)
+  const verifier = salt.toString('hex') + ':' + pbkdf2Sync(password, salt, 100000, 32, 'sha256').toString('hex')
+  const env = { DB, POS_ADMIN_VERIFIER: verifier }
+  const send = (path, options = {}) => {
+    const headers = { 'Content-Type': 'application/json', Origin: options.origin ?? 'https://example.test' }
+    if (options.cookie) headers.Cookie = options.cookie
+    if (options.ip) headers['CF-Connecting-IP'] = options.ip
+    if (options.identity) {
+      headers['oai-authenticated-user-id'] = 'old-user'
+      headers['oai-authenticated-user-email'] = 'owner@example.test'
     }
-    const response = await worker.fetch(new Request('https://example.test' + path, {
-      method: body ? 'POST' : 'GET', headers, body: body ? JSON.stringify(body) : undefined,
+    return worker.fetch(new Request('https://example.test' + path, {
+      method: options.method ?? (options.body ? 'POST' : 'GET'),
+      headers, body: options.body ? JSON.stringify(options.body) : undefined,
     }), env)
-    return [response.status, await response.json()]
   }
   try {
-    assert.equal((await send('/api/state'))[0], 401)
-    assert.equal((await send('/api/state', 'unknown'))[0], 403)
-    let [, state] = await send('/api/state', 'owner')
+    assert.equal((await send('/api/state', { identity: true })).status, 401)
+    assert.equal((await send('/api/admin')).status, 401)
+    const credentials = { username: 'admin', password }
+    assert.equal((await send('/api/login', { body: credentials, origin: 'https://elsewhere.test' })).status, 403)
+    for (let index = 0; index < 5; index++) {
+      assert.equal((await send('/api/login', { body: { ...credentials, password: 'wrong' }, ip: '192.0.2.2' })).status, 401)
+    }
+    assert.equal((await send('/api/login', { body: credentials, ip: '192.0.2.2' })).status, 429)
+    const loginResponse = await send('/api/login', { body: credentials, ip: '192.0.2.3' })
+    assert.equal(loginResponse.status, 200)
+    const setCookie = loginResponse.headers.get('set-cookie')
+    assert.match(setCookie, /HttpOnly; Secure; SameSite=Strict/)
+    const cookie = setCookie.split(';')[0]
+    assert.notEqual(sqlite.prepare('SELECT token_hash FROM pos_sessions').get().token_hash, cookie.split('=')[1])
+    let state = await (await send('/api/state', { cookie })).json()
+    assert.equal(state.actor.role, 'admin')
     assert.deepEqual(state.menu, [])
     assert.deepEqual(state.tables, [])
-    const inputs = (action, fields) => ({ action, requestId: crypto.randomUUID(), version: state.version, ...fields })
-    const mutate = async (user, action, fields) => {
-      const body = inputs(action, fields)
-      const [status, result] = await send('/api/actions', user, body)
-      assert.equal(status, 200, result.error)
-      state = result
+
+    async function action(action, fields) {
+      const body = { action, version: state.version, requestId: crypto.randomUUID(), ...fields }
+      const response = await send('/api/actions', { cookie, body })
+      assert.equal(response.status, 200, await response.clone().text())
+      state = await response.json()
       return body
     }
-    const staff = (name, role, active = true) => send('/api/admin', 'owner', {
-      email: name + '@example.test', name, role, active,
-    })
-    assert.equal((await send('/api/actions', 'owner', inputs('open-shift')))[0], 409)
-    assert.equal((await staff('waiter', 'pelayan'))[0], 200)
-    assert.equal((await staff('bar', 'bar'))[0], 200)
-    assert.equal((await send('/api/admin', 'waiter'))[0], 403)
-    assert.equal((await send('/api/state', 'waiter', undefined, 'different-user'))[0], 403)
-    await mutate('owner', 'save-table', { id: 'G01', area: 'Garden', seats: 4, active: true })
-    for (const station of ['dapur', 'bar']) {
-      await mutate('owner', 'save-product', { id: station, name: station, category: 'Contoh',
-        station, price: 10000, variants: [], options: [], active: true })
-    }
-    assert.equal((await send('/api/actions', 'waiter', inputs('open-shift', { openingCash: 0 })))[0], 403)
-    await mutate('owner', 'open-shift', { cashier: 'spoofed', openingCash: 0 })
-    assert.equal(state.shifts[0].cashier, 'Pemilik outlet')
-    await mutate('waiter', 'open-table', { tableId: 'G01', guests: 2 })
-    const orderId = state.orders[0].id
-    const sent = await mutate('waiter', 'send', { orderId, lines: [
-      { productId: 'dapur', quantity: 1 }, { productId: 'bar', quantity: 1 },
-    ] })
-    assert.equal((await send('/api/actions', 'waiter', sent))[0], 200)
-    assert.equal((await send('/api/actions', 'owner', { ...sent, version: state.version }))[0], 409)
-    const [, barState] = await send('/api/state', 'bar')
-    assert.equal(barState.tickets.length, 1)
-    assert.equal(barState.orders[0].lines[0].price, undefined)
-    assert.equal(barState.orders[0].payments, undefined)
-    assert.equal((await send('/api/actions', 'bar', inputs('ticket', { ticketId: state.tickets[0].id })))[0], 403)
-    await mutate('bar', 'ticket', { ticketId: barState.tickets[0].id })
-    assert.equal((await staff('waiter', 'pelayan', false))[0], 200)
-    assert.equal((await send('/api/state', 'waiter'))[0], 403)
-    const [, admin] = await send('/api/admin', 'owner')
-    assert.equal(admin.audit.filter(event => event.action === 'send').length, 1)
-    assert.equal(admin.audit.find(event => event.action === 'ticket').actor_name, 'bar')
-    assert.equal(admin.audit.find(event => event.action === 'save-product').actor_name, 'Pemilik outlet')
-    assert.equal(admin.audit.filter(event => event.action === 'save-staff').length, 3)
+    const table = await action('save-table', { id: 'G01', area: 'Garden', seats: 4, active: true })
+    assert.equal((await send('/api/actions', { cookie, body: table })).status, 200)
+    const admin = await (await send('/api/admin', { cookie })).json()
+    assert.equal(admin.audit.filter(event => event.action === 'save-table').length, 1)
+    assert.equal(admin.audit.find(event => event.action === 'login').actor_name, 'Admin')
+    assert.equal((await send('/api/logout', { cookie, method: 'POST' })).status, 200)
+    assert.equal((await send('/api/state', { cookie })).status, 401)
+    assert.equal(sqlite.prepare('SELECT COUNT(*) AS sessions FROM pos_sessions').get().sessions, 0)
   } finally {
     sqlite.close()
   }

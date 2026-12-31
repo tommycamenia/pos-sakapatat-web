@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Masuk · Sakapatat POS</title>
+  <link rel="icon" type="image/jpeg" href="/sakapatat-logo.jpeg">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/login.js"></script>
+</head>
+<body>
+  <main class="login-screen">
+    <section class="panel login-panel">
+      <img src="/sakapatat-logo.jpeg" width="132" height="82" alt="Sakapatat Semarang">
+      <h1>Masuk ke POS</h1>
+      <form class="admin-form" id="login">
+        <label>Username <input name="username" autocomplete="username" maxlength="100" required></label>
+        <label>Kata sandi <input name="password" type="password" autocomplete="current-password" maxlength="256" required></label>
+        <p id="login-message" role="alert"></p>
+        <button class="button primary" type="submit">Masuk</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

@@ -64,12 +64,8 @@ function notify(message, error = false) {
 async function refresh() {
   try {
     const response = await fetch('/api/state', { cache: 'no-store' })
-    if ([401, 403].includes(response.status)) {
-      state = undefined
-      if (dialog.open) dialog.close()
-      app.innerHTML = `<main class="main"><h1>Akses staf</h1><p>${response.status === 403 ?
-        'Akun Anda belum terdaftar. Hubungi admin outlet.' : 'Gunakan akun ChatGPT yang terdaftar sebagai staf.'}</p>
-        <a class="button primary" href="/signin-with-chatgpt?return_to=/" target="_top">Masuk dengan ChatGPT</a></main>`
+    if (response.status === 401) {
+      location.replace('/login')
       return
     }
     if (!response.ok) throw new Error('Server sedang tidak dapat dijangkau.')
@@ -106,6 +102,7 @@ async function mutate(action, fields, version = state.version) {
     const data = await response.json()
     pending = undefined
     if (!response.ok) {
+      if (response.status === 401) location.replace('/login')
       if (response.status === 409) {
         dialog.close()
         await refresh()
@@ -165,11 +162,11 @@ function render() {
           <div class="breadcrumb"><span>Operasional</span><span aria-hidden="true">/</span><strong>${pages[view][1]}</strong></div>
           <div class="top-actions">${badge(stale ? 'Koneksi terputus' : shift ? 'Shift aktif' : 'Shift belum dibuka', stale ? 'orange' : shift ? 'green' : 'neutral')}
             ${canCash() ? button(shift ? 'Lihat shift' : '+ Buka shift', shift ? 'go-shift' : 'open-shift', shift ? 'secondary compact' : 'primary compact') : ''}
-            ${state.actor ? '<a class="button secondary compact" href="/signout-with-chatgpt?return_to=/" target="_top">Keluar</a>' : ''}
+            ${state.actor ? '<button type="button" class="button secondary compact" data-action="logout">Keluar</button>' : ''}
           </div>
         </header>
         <main class="main">${content}</main>
-        <footer><span>Sakapatat Beer Garden · Semarang</span><span>${state.actor ? 'Produksi · Akses staf' : 'Lingkungan demo · Harga simulasi'}</span></footer>
+        <footer><span>Sakapatat Beer Garden · Semarang</span><span>${state.actor ? 'Produksi · Akses admin' : 'Lingkungan demo · Harga simulasi'}</span></footer>
       </div>
     </div>`
   if (cursor !== null) {
@@ -497,6 +494,19 @@ async function handleAction(action, value) {
   if (!state || busy) return
   const order = orderAt(tableId)
   switch (action) {
+    case 'logout': {
+      busy = true
+      try {
+        const response = await fetch('/api/logout', { method: 'POST' })
+        if (!response.ok && response.status !== 401) throw new Error('Gagal keluar. Coba lagi.')
+        location.replace('/login')
+      } catch (error) {
+        notify(error.message, true)
+      } finally {
+        busy = false
+      }
+      break
+    }
     case 'area': area = value; render(); break
     case 'table': tableId = value; render(); break
     case 'category': category = value; render(); break

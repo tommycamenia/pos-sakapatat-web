@@ -1,29 +1,6 @@
-const staffRoles = ['admin', 'supervisor', 'kasir', 'pelayan', 'dapur', 'bar']
 const frontActions = ['open-table', 'release-table', 'send']
 const cashierActions = ['open-shift', 'close-shift', 'pay']
 const adminActions = ['save-product', 'save-table']
-
-function cleanEmail(value) {
-  return typeof value === 'string' ? value.trim().toLowerCase() : ''
-}
-
-async function staffIdentity(env, request) {
-  const id = request.headers.get('oai-authenticated-user-id')
-  const email = cleanEmail(request.headers.get('oai-authenticated-user-email'))
-  requireValue(id && email, 'Masuk dengan akun ChatGPT staf.', 401)
-  const owner = email === cleanEmail(env.POS_OWNER_EMAIL)
-  if (owner) return { id, email, name: 'Pemilik outlet', role: 'admin', owner: true }
-
-  let record = await env.DB.prepare('SELECT * FROM staff WHERE email = ?').bind(email).first()
-  requireValue(record?.active && (!record.user_id || record.user_id === id), 'Akun ini belum mendapat akses staf.', 403)
-  if (!record.user_id) {
-    await env.DB.prepare('UPDATE staff SET user_id = ? WHERE email = ? AND user_id IS NULL AND active = 1')
-      .bind(id, email).run()
-    record = await env.DB.prepare('SELECT * FROM staff WHERE email = ?').bind(email).first()
-    requireValue(record?.active && record.user_id === id, 'Akun staf tidak dapat digunakan.', 403)
-  }
-  return { id, email, name: record.display_name, role: record.role, owner: false }
-}
 
 function authorize(actor, input, state) {
   if (adminActions.includes(input.action)) {
@@ -66,29 +43,10 @@ function auditStatement(db, actor, action, details, requestId) {
 
 async function staffAdmin(env, request, actor) {
   requireValue(actor.role === 'admin', 'Panel ini hanya untuk admin.', 403)
-  if (request.method === 'GET') {
-    const staff = await env.DB.prepare('SELECT email, display_name, role, active FROM staff ORDER BY display_name, email').all()
-    const audit = await env.DB.prepare('SELECT at, actor_name, action, details FROM audit_events ORDER BY at DESC, id DESC LIMIT 100').all()
-    const state = await read(env.DB)
-    return result({
-      staff: staff.results, audit: audit.results,
-      menu: state.catalog.menu, tables: state.catalog.tables, version: state.version,
-    })
-  }
-  requireValue(request.method === 'POST', 'Metode tidak didukung.', 405)
-  const { input } = await mutationBody(request)
-  const email = cleanEmail(input?.email)
-  requireValue(email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email), 'Email staf tidak valid.')
-  requireValue(email !== cleanEmail(env.POS_OWNER_EMAIL) && email !== actor.email, 'Akun ini tidak dapat diubah.')
-  const name = label(input.name, 80)
-  requireValue(name && staffRoles.includes(input.role) && typeof input.active === 'boolean', 'Nama, peran, atau status tidak valid.')
-  await env.DB.batch([
-    env.DB.prepare(`INSERT INTO staff(email, display_name, role, active) VALUES (?, ?, ?, ?)
-      ON CONFLICT(email) DO UPDATE SET display_name = excluded.display_name,
-        role = excluded.role, active = excluded.active`).bind(email, name, input.role, Number(input.active)),
-    auditStatement(env.DB, actor, 'save-staff', { email, role: input.role, active: input.active }),
-  ])
-  return result({ saved: true })
+  requireValue(request.method === 'GET', 'Metode tidak didukung.', 405)
+  const audit = await env.DB.prepare('SELECT at, actor_name, action, details FROM audit_events ORDER BY at DESC, id DESC LIMIT 100').all()
+  const state = await read(env.DB)
+  return result({ audit: audit.results, menu: state.catalog.menu, tables: state.catalog.tables, version: state.version })
 }
 
 function itemId(value) {

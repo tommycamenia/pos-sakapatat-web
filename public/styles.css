@@ -239,3 +239,11 @@ dialog .form-error { color: #8e2e19; margin-top: 6px; font-size: 12px; }
 .admin-form textarea { width: 100%; font: inherit; border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
 .admin-form .admin-toggle { display: flex; align-items: center; }
 .admin-form .admin-toggle input { width: auto; min-height: 0; }
+
+.login-screen { min-height: 100dvh; display: grid; place-items: center; padding: 18px; }
+.login-panel { width: min(100%, 420px); padding: 24px; }
+.login-panel > img { display: block; object-fit: cover; border-radius: 8px; margin-bottom: 18px; }
+.login-panel h1 { font-size: 34px; }
+.login-panel .admin-form { padding: 18px 0 0; }
+#login-message { color: var(--accent-dark); }
+#login-message:empty { display: none; }

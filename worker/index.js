@@ -75,6 +75,8 @@ export default {
   async fetch(request, env) {
     const path = new URL(request.url).pathname
     try {
+      if (request.method === 'POST' && path === '/api/login') return await login(env, request)
+      if (request.method === 'POST' && path === '/api/logout') return await logout(env, request)
       if (path.startsWith('/api/')) {
         const actor = await staffIdentity(env, request)
         if (request.method === 'GET' && path === '/api/state') {
