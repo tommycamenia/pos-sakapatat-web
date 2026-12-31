@@ -1,3 +1,4 @@
+const staffRoles = ['admin', 'supervisor', 'kasir', 'pelayan', 'dapur', 'bar']
 const frontActions = ['open-table', 'release-table', 'send']
 const cashierActions = ['open-shift', 'close-shift', 'pay']
 const adminActions = ['save-product', 'save-table']
@@ -7,7 +8,7 @@ function authorize(actor, input, state) {
     requireValue(actor.role === 'admin', 'Perubahan master data hanya untuk admin.', 403)
     return
   }
-  if (['admin', 'supervisor'].includes(actor.role)) return
+  if (actor.role === 'admin') return
   if (actor.role === 'kasir' && [...frontActions, ...cashierActions].includes(input.action)) return
   if (actor.role === 'pelayan' && frontActions.includes(input.action)) return
   if (input.action === 'ticket' && ['dapur', 'bar'].includes(actor.role)) {
@@ -41,10 +42,72 @@ function auditStatement(db, actor, action, details, requestId) {
   return db.prepare(columns + ' VALUES (?, ?, ?, ?, ?, ?)').bind(...values)
 }
 
+function guardedAudit(db, actor, action, details) {
+  return db.prepare(`INSERT INTO audit_events (id, at, actor_id, actor_name, action, details)
+    SELECT ?, ?, ?, ?, ?, ? WHERE changes() = 1`)
+    .bind(randomUUID(), new Date().toISOString(), actor.id, actor.name, action, JSON.stringify(details))
+}
+
+function staffRecord(db, username) {
+  return db.prepare('SELECT * FROM staff_accounts WHERE username = ?').bind(username).first()
+}
+
+async function manageStaff(db, request, actor) {
+  requireValue(actor.role === 'admin', 'Manajemen staf hanya untuk admin.', 403)
+  if (request.method === 'GET') {
+    const { results } = await db.prepare(`SELECT username, display_name AS name, role, active, must_change_password AS pending
+      FROM staff_accounts ORDER BY active DESC, display_name, username`).all()
+    return result({ staff: results, username: actor.username })
+  }
+
+  requireValue(request.method === 'POST', 'Metode tidak didukung.', 405)
+  const { input } = await mutationBody(request)
+  const username = typeof input?.username === 'string' ? input.username.trim().toLowerCase() : ''
+  requireValue(/^[a-z0-9][a-z0-9._-]{2,39}$/.test(username), 'Username harus 3–40 karakter, memakai huruf kecil, angka, titik, garis bawah, atau tanda hubung.')
+  requireValue(username !== 'admin' && username !== actor.username, 'Akun pemilik dan akun Anda sendiri tidak bisa diubah dari sini.', 403)
+  const operation = input.operation
+  requireValue(['create', 'update', 'reset'].includes(operation), 'Aksi staf tidak valid.')
+  const current = await staffRecord(db, username)
+  requireValue(operation !== 'create' || !current, 'Username sudah digunakan.', 409)
+  requireValue(operation === 'create' || current, 'Akun staf tidak ditemukan.', 404)
+
+  const details = { username }
+  let temporaryPassword
+  let write
+  let revoke = false
+  if (operation === 'create' || operation === 'update') {
+    const name = label(input.name, 80)
+    const role = input.role
+    requireValue(name && staffRoles.includes(role) && typeof input.active === 'boolean', 'Lengkapi nama, peran, dan status akun.')
+    Object.assign(details, { name, role, active: input.active })
+    if (operation === 'create') {
+      temporaryPassword = hex(crypto.getRandomValues(new Uint8Array(12)))
+      write = db.prepare(`INSERT INTO staff_accounts (username, display_name, role, verifier, active, must_change_password)
+        VALUES (?, ?, ?, ?, ?, 1) ON CONFLICT(username) DO NOTHING`)
+        .bind(username, name, role, await makeVerifier(temporaryPassword), Number(input.active))
+    } else {
+      details.previous = { name: current.display_name, role: current.role, active: !!current.active }
+      revoke = current.role !== role || !!current.active !== input.active
+      write = db.prepare(`UPDATE staff_accounts SET display_name = ?, role = ?, active = ?, revision = revision + 1
+        WHERE username = ? AND revision = ?`).bind(name, role, Number(input.active), username, current.revision)
+    }
+  } else {
+    temporaryPassword = hex(crypto.getRandomValues(new Uint8Array(12)))
+    revoke = true
+    write = db.prepare(`UPDATE staff_accounts SET verifier = ?, must_change_password = 1, revision = revision + 1
+      WHERE username = ? AND revision = ?`).bind(await makeVerifier(temporaryPassword), username, current.revision)
+  }
+  const changes = [write, guardedAudit(db, actor, operation + '-staff', details)]
+  if (revoke) changes.push(db.prepare('DELETE FROM pos_sessions WHERE staff_username = ? AND changes() = 1').bind(username))
+  const [updated] = await db.batch(changes)
+  requireValue(updated.meta.changes === 1, 'Akun baru saja berubah. Muat ulang daftar staf.', 409)
+  return result({ saved: true, temporaryPassword })
+}
+
 async function staffAdmin(env, request, actor) {
   requireValue(actor.role === 'admin', 'Panel ini hanya untuk admin.', 403)
   requireValue(request.method === 'GET', 'Metode tidak didukung.', 405)
-  const audit = await env.DB.prepare('SELECT at, actor_name, action, details FROM audit_events ORDER BY at DESC, id DESC LIMIT 100').all()
+  const audit = await env.DB.prepare('SELECT at, actor_id, actor_name, action, details FROM audit_events ORDER BY at DESC, id DESC LIMIT 100').all()
   const state = await read(env.DB)
   return result({ audit: audit.results, menu: state.catalog.menu, tables: state.catalog.tables, version: state.version })
 }

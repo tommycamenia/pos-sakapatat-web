@@ -6,6 +6,8 @@ const assets = {}
 for (const [route, path, mime] of [
   ['/', 'public/index.html', 'text/html'],
   ['/login', 'public/login.html', 'text/html'],
+  ['/ganti-sandi', 'public/password.html', 'text/html'],
+  ['/password.js', 'public/password.js', 'text/javascript'],
   ['/login.js', 'public/login.js', 'text/javascript'],
   ['/admin', 'public/admin.html', 'text/html'],
   ['/admin.js', 'public/admin.js', 'text/javascript'],

@@ -15,8 +15,10 @@ const pages = {
   bar: ['♧', 'Layar bar'],
   shift: ['◷', 'Kas & shift'],
 }
-const rolePages = { pelayan: ['meja', 'menu'], dapur: ['dapur'], bar: ['bar'] }
-const canCash = () => !state.actor || ['admin', 'supervisor', 'kasir'].includes(state.actor.role)
+const rolePages = { pelayan: ['meja', 'menu'], dapur: ['dapur'], bar: ['bar'], kasir: ['meja', 'menu', 'shift'] }
+const canCash = () => !state.actor || ['admin', 'kasir'].includes(state.actor.role)
+const canOrder = () => !state.actor || ['admin', 'kasir', 'pelayan'].includes(state.actor.role)
+const canAdvance = station => !state.actor || ['admin', station].includes(state.actor.role)
 const methodNames = { tunai: 'Tunai', qris: 'QRIS', kartu: 'Kartu / EDC' }
 const ticketNames = { baru: 'Baru', diproses: 'Diproses', siap: 'Siap' }
 const drafts = new Map()
@@ -68,8 +70,9 @@ async function refresh() {
       location.replace('/login')
       return
     }
-    if (!response.ok) throw new Error('Server sedang tidak dapat dijangkau.')
     const data = await response.json()
+    if (data.code === 'password_required') return location.replace('/ganti-sandi')
+    if (!response.ok) throw new Error(data.error ?? 'Server sedang tidak dapat dijangkau.')
     const redraw = !state || data.version > state.version || data.actor?.role !== state.actor?.role || stale
     if (!state || data.version >= state.version) state = data
     stale = false
@@ -103,6 +106,7 @@ async function mutate(action, fields, version = state.version) {
     pending = undefined
     if (!response.ok) {
       if (response.status === 401) location.replace('/login')
+      if (data.code === 'password_required') location.replace('/ganti-sandi')
       if (response.status === 409) {
         dialog.close()
         await refresh()
@@ -162,11 +166,12 @@ function render() {
           <div class="breadcrumb"><span>Operasional</span><span aria-hidden="true">/</span><strong>${pages[view][1]}</strong></div>
           <div class="top-actions">${badge(stale ? 'Koneksi terputus' : shift ? 'Shift aktif' : 'Shift belum dibuka', stale ? 'orange' : shift ? 'green' : 'neutral')}
             ${canCash() ? button(shift ? 'Lihat shift' : '+ Buka shift', shift ? 'go-shift' : 'open-shift', shift ? 'secondary compact' : 'primary compact') : ''}
+            ${state.actor && !state.actor.owner ? '<a class="button secondary compact" href="/ganti-sandi">Ganti sandi</a>' : ''}
             ${state.actor ? '<button type="button" class="button secondary compact" data-action="logout">Keluar</button>' : ''}
           </div>
         </header>
         <main class="main">${content}</main>
-        <footer><span>Sakapatat Beer Garden · Semarang</span><span>${state.actor ? 'Produksi · Akses admin' : 'Lingkungan demo · Harga simulasi'}</span></footer>
+        <footer><span>Sakapatat Beer Garden · Semarang</span><span>${state.actor ? 'Produksi · Akun staf' : 'Lingkungan demo · Harga simulasi'}</span></footer>
       </div>
     </div>`
   if (cursor !== null) {
@@ -222,7 +227,7 @@ function renderBill() {
   const draft = order ? draftFor(order.id) : []
   const due = order ? total(order.lines) - paid(order) : 0
   return `<section class="panel bill">
-    <div class="panel-head"><div><p class="eyebrow">TAGIHAN MEJA</p><h2>${table.id} <span>· ${table.area}</span></h2></div>
+    <div class="panel-head"><div><p class="eyebrow">TAGIHAN MEJA</p><h2>${table.id} <span>· ${escape(table.area)}</span></h2></div>
       ${badge(order ? 'Terisi' : 'Tersedia', order ? 'orange' : 'green')}</div>
     ${order ? `
       <div class="bill-meta"><span>#${String(order.number).padStart(4, '0')} · ${order.guests} tamu</span><span>${time(order.openedAt)}</span></div>
@@ -236,13 +241,13 @@ function renderBill() {
         ${paid(order) ? `<div class="bill-row"><span>Sudah dibayar</span><strong>${rp(paid(order))}</strong></div>` : ''}
         <div class="bill-row total"><span>Sisa tagihan</span><strong>${rp(due)}</strong></div>
         ${view === 'meja' ? button('+ Pilih menu', 'go-menu', 'secondary wide') : ''}
-        ${draft.length ? button('Kirim ke dapur / bar', 'send', 'primary wide') : ''}
+        ${canOrder() && draft.length ? button('Kirim ke dapur / bar', 'send', 'primary wide') : ''}
         ${canCash() ? button('Terima pembayaran', 'pay', draft.length ? 'secondary wide' : 'primary wide', '', due <= 0 || !!draft.length) : ''}
-        ${!order.lines.length && !draft.length ? button('Batalkan buka meja', 'release-table', 'plain wide') : ''}
+        ${canOrder() && !order.lines.length && !draft.length ? button('Batalkan buka meja', 'release-table', 'plain wide') : ''}
       </div>` : `
       <div class="bill-body">${empty('▤', 'Belum ada tagihan', 'Buka meja untuk mulai mencatat pesanan tamu.')}</div>
       <div class="bill-bottom"><div class="bill-row total"><span>Sisa tagihan</span><strong>${rp(0)}</strong></div>
-      ${activeShift() || canCash() ? button(activeShift() ? '+ Buka meja' : '+ Buka shift', activeShift() ? 'open-table' : 'open-shift', 'primary wide') : '<small>Kasir perlu membuka shift.</small>'}</div>`}
+      ${activeShift() && canOrder() ? button('+ Buka meja', 'open-table', 'primary wide') : !activeShift() && canCash() ? button('+ Buka shift', 'open-shift', 'primary wide') : ''}</div>`}
   </section>`
 }
 
@@ -272,7 +277,7 @@ function renderMenu() {
         <div class="filters">${categories.map(item => button(escape(item), 'category', category === item ? 'chip selected' : 'chip', item)).join('')}</div>
         <div class="product-grid">${products.map(product => {
           const price = product.price ?? Math.min(...product.variants.map(item => item.price))
-          return `<button class="product" data-action="product" data-value="${product.id}" type="button" ${orderAt(tableId) ? '' : 'disabled'}>
+          return `<button class="product" data-action="product" data-value="${product.id}" type="button" ${canOrder() && orderAt(tableId) ? '' : 'disabled'}>
             ${badge(product.station === 'bar' ? 'Bar' : 'Dapur', product.station === 'bar' ? 'green' : 'orange')}
             <strong>${escape(product.name)}</strong><span>${product.variants ? 'Mulai ' : ''}${rp(price)} <b aria-hidden="true">+</b></span></button>`
         }).join('')}</div>
@@ -298,7 +303,7 @@ function renderTicket(ticket) {
     <ul>${lines.map(line => `<li><strong>${line.quantity}× ${escape(line.name)}</strong>
       <small>${escape([line.variant, line.option, line.note].filter(Boolean).join(' · '))}</small></li>`).join('')}</ul>
     ${ticket.status === 'siap' ? `<small>Siap ${time(ticket.updatedAt)}</small>` :
-      button(ticket.status === 'baru' ? 'Mulai proses' : 'Tandai siap', 'ticket', 'primary wide compact', ticket.id)}</article>`
+      canAdvance(ticket.station) ? button(ticket.status === 'baru' ? 'Mulai proses' : 'Tandai siap', 'ticket', 'primary wide compact', ticket.id) : ''}</article>`
 }
 
 function renderShift() {
@@ -311,7 +316,7 @@ function renderShift() {
   const open = orders.filter(order => !order.closedAt).length
   const tickets = shiftTickets().filter(ticket => ticket.status !== 'siap').length
   return `${heading('Kas & Shift', 'Lihat penerimaan, cetak struk, dan rekonsiliasi uang kas.',
-    shift && !shift.closedAt ? button('Tutup shift', 'close-shift', 'primary') : '')}
+    canCash() && shift && !shift.closedAt ? button('Tutup shift', 'close-shift', 'primary') : '')}
     ${shift ? `
     <div class="stats">
       ${stat('₨', 'Pembayaran diterima', rp(payments.reduce((sum, payment) => sum + payment.amount, 0)), 'Semua metode')}
@@ -335,7 +340,7 @@ function renderShift() {
           ${shift.note ? `<p class="hint">${escape(shift.note)}</p>` : ''}` :
           `<p class="hint">${open} tagihan terbuka · ${tickets} tiket belum siap</p>`}
       </div></section>
-    </div>` : `<section class="panel shift-empty">${empty('◷', 'Belum ada shift', 'Siapkan modal kas untuk memulai operasional.')}${button('+ Buka shift', 'open-shift', 'primary')}</section>`}
+    </div>` : `<section class="panel shift-empty">${empty('◷', 'Belum ada shift', 'Siapkan modal kas untuk memulai operasional.')}${canCash() ? button('+ Buka shift', 'open-shift', 'primary') : ''}</section>`}
     ${state.shifts.some(item => item.closedAt && item.id !== shift?.id) ? `<section class="panel history"><div class="panel-head"><h2>Riwayat shift</h2></div>
     ${state.shifts.filter(item => item.closedAt && item.id !== shift?.id).slice().reverse().map(item => `<div class="report-row"><div><strong>${escape(item.businessDate)} · ${escape(item.cashier)}</strong><small>Tutup ${time(item.closedAt)} · Selisih ${rp(item.difference)}</small></div><strong>${rp(Object.values(item.payments).reduce((sum, value) => sum + value, 0))}</strong></div>`).join('')}</section>` : ''}`
 }

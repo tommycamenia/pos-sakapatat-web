@@ -26,14 +26,14 @@ async function action(db, request, actor) {
   requireValue(input && typeof input.requestId === 'string' && /^[a-z0-9-]{16,64}$/i.test(input.requestId),
     'ID permintaan tidak valid.')
 
-  if (await replay(db, input.requestId, raw)) return result(present(await read(db), actor))
   const state = await read(db)
+  authorize(actor, input, state)
+  if (await replay(db, input.requestId, raw)) return result(present(state, actor))
   if (input.version !== state.version) {
     if (await replay(db, input.requestId, raw)) return result(present(await read(db), actor))
     requireValue(false, 'Data sudah berubah. Periksa data terbaru dan ulangi.', 409)
   }
 
-  authorize(actor, input, state)
   const current = present(state, actor)
   let catalogDetails
   if (adminActions.includes(input.action)) catalogDetails = catalogChange(state, input)
@@ -79,6 +79,9 @@ export default {
       if (request.method === 'POST' && path === '/api/logout') return await logout(env, request)
       if (path.startsWith('/api/')) {
         const actor = await staffIdentity(env, request)
+        if (request.method === 'POST' && path === '/api/password') return await changeStaffPassword(env, request, actor)
+        if (actor.mustChangePassword) return result({ error: 'Ganti kata sandi sementara untuk melanjutkan.', code: 'password_required' }, 403)
+        if (path === '/api/staff') return await manageStaff(env.DB, request, actor)
         if (request.method === 'GET' && path === '/api/state') {
           return result(present(await read(env.DB), actor))
         }

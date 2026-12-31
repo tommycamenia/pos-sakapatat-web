@@ -3,7 +3,9 @@ const notice = document.querySelector('#admin-notice')
 const date = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', dateStyle: 'medium', timeStyle: 'short' })
 const rupiah = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 })
 let data
-let tab = 'menu'
+const roles = ['admin', 'supervisor', 'kasir', 'pelayan', 'dapur', 'bar']
+let tab = 'staff'
+let staffData
 let selected
 let busy = false
 
@@ -23,12 +25,14 @@ async function request(url, body) {
   } : { cache: 'no-store' })
   const result = await response.json()
   if (response.status === 401) location.replace('/login')
+  if (result.code === 'password_required') location.replace('/ganti-sandi')
   if (!response.ok) throw Object.assign(new Error(result.error ?? 'Permintaan gagal.'), { status: response.status })
   return result
 }
 
 async function refresh() {
-  data = await request('/api/admin')
+  if (tab === 'staff') staffData = await request('/api/staff')
+  else data = await request('/api/admin')
   render()
 }
 
@@ -54,9 +58,13 @@ function render() {
     button.classList.toggle('selected', active)
     button.setAttribute('aria-pressed', active)
   })
+  if (tab === 'staff') {
+    renderStaff()
+    return
+  }
   if (tab === 'audit') {
     content.innerHTML = `<section class="panel"><div class="panel-head"><h2>100 aktivitas terbaru</h2><button type="button" class="button secondary" data-refresh>Muat ulang</button></div>
-      ${data.audit.map(event => `<div class="report-row"><div><strong>${escape(event.action)}</strong><small>${escape(event.actor_name)} · ${date.format(new Date(event.at))} WIB</small>
+      ${data.audit.map(event => `<div class="report-row"><div><strong>${escape(event.action)}</strong><small>${escape(event.actor_name)} (${escape(event.actor_id)}) · ${date.format(new Date(event.at))} WIB</small>
       <small>${escape(event.details)}</small></div></div>`).join('') || '<p class="summary">Belum ada aktivitas tercatat.</p>'}</section>`
     return
   }
@@ -81,14 +89,53 @@ function render() {
     </div>`
 }
 
+function renderStaff() {
+  const record = staffData.staff.find(item => item.username === selected)
+  const self = record?.username === staffData.username
+  const editButton = item => item.username === staffData.username ? '' :
+    `<button class="button secondary compact" data-edit="${escape(item.username)}">Edit</button>`
+  content.innerHTML = `<div class="columns">
+    <section class="panel"><div class="panel-head"><div><h2>Akun staf</h2><small>Setiap staf masuk dengan username dan kata sandinya sendiri.</small></div><button type="button" class="button secondary" data-new>Tambah</button></div>
+      <div class="report-row"><div><strong>Admin utama</strong><small>admin · Akun pemilik</small></div></div>
+      ${staffData.staff.map(item => `<div class="report-row"><div><strong>${escape(item.name)}</strong>
+      <small>${escape(item.username)} · ${escape(item.role)} · ${item.active ? (item.pending ? 'Perlu ganti sandi' : 'Aktif') : 'Nonaktif'}</small></div>
+      ${editButton(item)}</div>`).join('')}</section>
+    <section class="panel"><div class="panel-head"><h2>${record ? 'Edit staf' : 'Tambah staf'}</h2></div>
+      ${self ? '' : `<form class="admin-form" data-staff>
+      ${field('username', 'Username', record?.username, 'required minlength="3" maxlength="40"' + (record ? ' readonly' : ''))}
+      ${field('name', 'Nama staf', record?.name, 'required maxlength="80"')}
+      ${choices('role', 'Peran', roles, record?.role ?? 'pelayan')}
+      ${checkbox(record ? !!record.active : true)}
+      <button class="button primary" type="submit" value="${record ? 'update' : 'create'}">Simpan</button>
+      ${record ? '<button class="button secondary" type="submit" value="reset">Reset kata sandi</button>' : ''}
+      </form>`}</section></div>`
+}
+
+function showTemporaryPassword(password) {
+  const box = document.createElement('dialog')
+  box.innerHTML = `<form method="dialog"><div class="dialog-head"><h2>Kata sandi sementara</h2></div>
+    <div class="dialog-body"><p>Berikan kata sandi ini langsung kepada staf. Kata sandi hanya muncul sekali dan wajib diganti saat masuk.</p>
+    <label>Kata sandi <input readonly aria-label="Kata sandi sementara"></label></div>
+    <div class="dialog-actions"><button class="button primary">Selesai</button></div></form>`
+  box.querySelector('input').value = password
+  document.body.append(box)
+  box.addEventListener('close', () => box.remove(), { once: true })
+  box.showModal()
+}
+
 function lines(value) {
   return String(value ?? '').split('\n').map(line => line.trim()).filter(Boolean)
 }
 
 document.addEventListener('click', event => {
   const button = event.target.closest('button')
-  if (!data || busy || !button) return
-  if (button.dataset.tab) { tab = button.dataset.tab; selected = undefined; render() }
+  if ((!data && !staffData) || busy || !button) return
+  if (button.dataset.tab) {
+    tab = button.dataset.tab
+    selected = undefined
+    refresh().catch(error => { notice.textContent = error.message })
+    return
+  }
   if (button.hasAttribute('data-new')) { selected = undefined; render(); content.querySelector('input')?.focus() }
   if (button.dataset.edit) { selected = button.dataset.edit; render(); content.querySelector('form')?.scrollIntoView({ block: 'nearest' }) }
   if (button.hasAttribute('data-refresh')) refresh().catch(error => { notice.textContent = error.message })
@@ -99,10 +146,23 @@ content.addEventListener('submit', async event => {
   if (busy) return
   busy = true
   const values = Object.fromEntries(new FormData(event.target))
-  const submit = event.target.querySelector('button[type="submit"]')
+  const submit = event.submitter ?? event.target.querySelector('button[type="submit"]')
+  const operation = event.target.hasAttribute('data-staff') ? submit.value : ''
+  if (operation === 'reset' && !window.confirm('Reset kata sandi dan akhiri sesi staf ini?')) {
+    busy = false
+    return
+  }
   submit.disabled = true
   notice.textContent = ''
   try {
+    if (operation) {
+      const saved = await request('/api/staff', { ...values, active: !!values.active, operation })
+      selected = values.username.trim().toLowerCase()
+      if (saved.temporaryPassword) showTemporaryPassword(saved.temporaryPassword)
+      await refresh()
+      notice.textContent = 'Akun staf tersimpan.'
+      return
+    }
     const variants = lines(values.variants).map(line => {
       const [id, name, price, extra] = line.split('|').map(part => part.trim())
       if (!id || !name || !price || extra !== undefined) throw new Error('Gunakan format kode | nama | harga untuk setiap varian.')

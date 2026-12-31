@@ -4,13 +4,14 @@ MVP untuk operasional dine-in Sakapatat Beer Garden, Jl. Diponegoro No. 24, Sema
 
 ## Produksi
 
-Branch `production` menerbitkan Worker ke GPT Site publik dengan database D1 khusus produksi. Untuk mengakses transaksi dan panel admin, masuk dengan username `admin`. Login memakai verifier yang dikonfigurasi melalui secret `POS_ADMIN_VERIFIER` di Sites dan sesi yang disimpan di D1.
+Branch `production` menerbitkan Worker ke GPT Site publik dengan database D1 khusus produksi. Staf masuk dengan username dan kata sandi POS. Akun pemilik `admin` memakai verifier dari secret `POS_ADMIN_VERIFIER` di Sites. Verifier staf dan sesi disimpan di D1.
 
 Untuk rotasi, buat salt acak 32 byte dan verifier PBKDF2-HMAC-SHA256 dengan 100.000 iterasi dan hasil 32 byte. Simpan sebagai `<salt-hex>:<verifier-hex>` di secret Sites lalu terbitkan ulang. Rotasi mengakhiri sesi sebelumnya.
 
 1. Masukkan menu, harga, dan meja yang sudah disahkan di panel admin. Shift pertama memerlukan setidaknya satu meja dan satu menu aktif.
-2. Buka **Panel Admin → Audit** untuk melihat 100 aktivitas terakhir. Pada mode satu akun, audit mencatat akun admin yang digunakan.
-3. Kasir mencatat QRIS dan kartu setelah memverifikasi perangkat merchant. Pengaturan pajak, service charge, refund, dan integrasi printer outlet masih perlu diselesaikan sebelum memakai POS untuk transaksi nyata.
+2. Buka **Panel Admin → Manajemen staf** untuk membuat akun dan memilih peran. Berikan kata sandi sementara yang ditampilkan sekali secara langsung kepada staf. Staf wajib menggantinya saat masuk pertama. Reset kata sandi, perubahan peran, dan penonaktifan mengakhiri sesi akun tersebut.
+3. Buka **Panel Admin → Audit** untuk melihat 100 aktivitas terakhir beserta identitas akun pelakunya.
+4. Kasir mencatat QRIS dan kartu setelah memverifikasi perangkat merchant. Pengaturan pajak, service charge, refund, dan integrasi printer outlet masih perlu diselesaikan sebelum memakai POS untuk transaksi nyata.
 
 ## Salinan master produksi untuk lokal
 

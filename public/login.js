@@ -14,7 +14,7 @@ form.addEventListener('submit', async event => {
     })
     const data = await response.json()
     if (!response.ok) throw new Error(data.error)
-    location.replace('/')
+    location.replace(data.mustChangePassword ? '/ganti-sandi' : '/')
   } catch (error) {
     message.textContent = error.message || 'Gagal masuk. Coba lagi.'
     form.elements.password.value = ''
