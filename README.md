@@ -12,6 +12,16 @@ Untuk rotasi, buat salt acak 32 byte dan verifier PBKDF2-HMAC-SHA256 dengan 100.
 2. Buka **Panel Admin → Audit** untuk melihat 100 aktivitas terakhir. Pada mode satu akun, audit mencatat akun admin yang digunakan.
 3. Kasir mencatat QRIS dan kartu setelah memverifikasi perangkat merchant. Pengaturan pajak, service charge, refund, dan integrasi printer outlet masih perlu diselesaikan sebelum memakai POS untuk transaksi nyata.
 
+## Salinan master produksi untuk lokal
+
+[`catalog/semarang.json`](catalog/semarang.json) berisi snapshot menu, harga dasar, varian, dan denah sementara dari POS produksi. Database D1 tetap menjadi sumber data aktif untuk GPT Sites. Snapshot ini tidak mengimpor ulang data saat deployment dan tidak mencakup akun, sesi, transaksi, atau audit.
+
+Untuk membuka snapshot dengan database SQLite lokal yang terpisah, jalankan:
+
+```sh
+POS_CATALOG=catalog/semarang.json POS_DB=data/semarang-local.sqlite node server.js
+```
+
 ## Menjalankan demo lokal
 
 Gunakan Node.js 24 atau lebih baru. Aplikasi memakai modul bawaan Node.js dan tidak memerlukan instalasi paket.

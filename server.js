@@ -4,7 +4,7 @@ import { mkdirSync, readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { randomUUID } from 'node:crypto'
-import { menu, outlet, tables } from './menu.js'
+import { menu as demoMenu, outlet, tables as demoTables } from './menu.js'
 
 const files = new Map([
   ['/', ['index.html', 'text/html']],
@@ -48,7 +48,7 @@ function openOrder(state, id) {
   return order
 }
 
-function makeLine(input) {
+function makeLine(input, menu) {
   requireValue(input && typeof input === 'object', 'Item pesanan tidak valid.')
   const product = menu.find(item => item.id === input.productId)
   requireValue(product, 'Menu tidak ditemukan.')
@@ -65,7 +65,7 @@ function makeLine(input) {
   }
 }
 
-function act(state, input) {
+function act(state, input, { menu, tables }) {
   const now = new Date().toISOString()
   switch (input.action) {
     case 'open-shift': {
@@ -95,7 +95,7 @@ function act(state, input) {
       const order = openOrder(state, input.orderId)
       requireValue(Array.isArray(input.lines) && input.lines.length > 0 && input.lines.length <= 100,
         'Tambahkan item sebelum mengirim pesanan.')
-      const lines = input.lines.map(makeLine)
+      const lines = input.lines.map(line => makeLine(line, menu))
       order.lines.push(...lines)
       for (const station of ['dapur', 'bar']) {
         const stationLines = lines.filter(line => line.station === station)
@@ -160,7 +160,11 @@ function act(state, input) {
   }
 }
 
-export function createPosServer(databasePath = process.env.POS_DB ?? 'data/pos.sqlite') {
+export function createPosServer(databasePath = process.env.POS_DB ?? 'data/pos.sqlite', catalog = {
+  menu: demoMenu, tables: demoTables,
+}) {
+  const menu = catalog.menu.filter(item => item.active !== false)
+  const tables = catalog.tables.filter(table => table.active !== false)
   if (databasePath !== ':memory:') mkdirSync(dirname(resolve(databasePath)), { recursive: true })
   const db = new DatabaseSync(databasePath)
   db.exec(`
@@ -205,7 +209,7 @@ export function createPosServer(databasePath = process.env.POS_DB ?? 'data/pos.s
             requireValue(previous.body === raw, 'ID permintaan telah digunakan.', 409)
           } else {
             requireValue(input.version === state.version, 'Data sudah berubah. Periksa data terbaru dan ulangi.', 409)
-            act(state, input)
+            act(state, input, { menu, tables })
             state.version++
             db.prepare('UPDATE pos_state SET body = ? WHERE id = 1').run(JSON.stringify(state))
             db.prepare('INSERT INTO request_log VALUES (?, ?)').run(input.requestId, raw)
@@ -235,5 +239,7 @@ export function createPosServer(databasePath = process.env.POS_DB ?? 'data/pos.s
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const port = Number(process.env.PORT ?? 3000)
   const host = process.env.HOST ?? '127.0.0.1'
-  createPosServer().listen(port, host, () => console.log(`Sakapatat POS: http://${host}:${port}`))
+  const catalog = process.env.POS_CATALOG ?
+    JSON.parse(readFileSync(process.env.POS_CATALOG, 'utf8')) : undefined
+  createPosServer(process.env.POS_DB, catalog).listen(port, host, () => console.log(`Sakapatat POS: http://${host}:${port}`))
 }

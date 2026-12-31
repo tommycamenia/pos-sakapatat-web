@@ -1,0 +1,1336 @@
+{
+  "menu": [
+    {
+      "id": "mexican-nachos",
+      "name": "Mexican Nachos",
+      "category": "Camilan",
+      "station": "dapur",
+      "active": true,
+      "price": 57000
+    },
+    {
+      "id": "onion-rings",
+      "name": "Onion Rings",
+      "category": "Camilan",
+      "station": "dapur",
+      "active": true,
+      "price": 33000
+    },
+    {
+      "id": "tahu-cabe-garam",
+      "name": "Tahu Cabe Garam",
+      "category": "Camilan",
+      "station": "dapur",
+      "active": true,
+      "price": 35000
+    },
+    {
+      "id": "mighty-wings-original",
+      "name": "Mighty Wings Original",
+      "category": "Camilan",
+      "station": "dapur",
+      "active": true,
+      "variants": [
+        {
+          "id": "m",
+          "name": "M",
+          "price": 37000
+        },
+        {
+          "id": "l",
+          "name": "L",
+          "price": 68000
+        }
+      ]
+    },
+    {
+      "id": "mighty-wings-chilli-n-salty",
+      "name": "Mighty Wings Chilli 'n Salty",
+      "category": "Camilan",
+      "station": "dapur",
+      "active": true,
+      "variants": [
+        {
+          "id": "m",
+          "name": "M",
+          "price": 41000
+        },
+        {
+          "id": "l",
+          "name": "L",
+          "price": 76000
+        }
+      ]
+    },
+    {
+      "id": "mighty-wings-korean-bbq",
+      "name": "Mighty Wings Korean BBQ",
+      "category": "Camilan",
+      "station": "dapur",
+      "active": true,
+      "variants": [
+        {
+          "id": "m",
+          "name": "M",
+          "price": 43000
+        },
+        {
+          "id": "l",
+          "name": "L",
+          "price": 80000
+        }
+      ]
+    },
+    {
+      "id": "crispy-chicken-skin",
+      "name": "Crispy Chicken Skin",
+      "category": "Camilan",
+      "station": "dapur",
+      "active": true,
+      "price": 33000
+    },
+    {
+      "id": "spicy-fried-enoki",
+      "name": "Spicy Fried Enoki",
+      "category": "Camilan",
+      "station": "dapur",
+      "active": true,
+      "price": 37000
+    },
+    {
+      "id": "crispy-pork-belly-bites",
+      "name": "Crispy Pork Belly Bites",
+      "category": "Camilan",
+      "station": "dapur",
+      "active": true,
+      "price": 45000
+    },
+    {
+      "id": "fish-chip",
+      "name": "Fish & Chip",
+      "category": "Camilan",
+      "station": "dapur",
+      "active": true,
+      "price": 55000
+    },
+    {
+      "id": "party-combo",
+      "name": "Party Combo",
+      "category": "Camilan",
+      "station": "dapur",
+      "active": true,
+      "price": 115000
+    },
+    {
+      "id": "belgian-fries-original",
+      "name": "Belgian Fries Original",
+      "category": "Camilan",
+      "station": "dapur",
+      "active": true,
+      "variants": [
+        {
+          "id": "l",
+          "name": "L",
+          "price": 35000
+        },
+        {
+          "id": "xl",
+          "name": "XL",
+          "price": 45000
+        }
+      ],
+      "options": [
+        "Chili Fat",
+        "Curry Ketchup",
+        "Sweet Relish",
+        "Tartare",
+        "Andalouse",
+        "Spicy Mayo",
+        "Mayonnaise",
+        "Aioli"
+      ]
+    },
+    {
+      "id": "belgian-fries-truffle-parmesan",
+      "name": "Belgian Fries Truffle Parmesan",
+      "category": "Camilan",
+      "station": "dapur",
+      "active": true,
+      "price": 37000
+    },
+    {
+      "id": "belgian-fries-magic-mix",
+      "name": "Belgian Fries Magic Mix",
+      "category": "Camilan",
+      "station": "dapur",
+      "active": true,
+      "price": 33000
+    },
+    {
+      "id": "extra-sauce",
+      "name": "Extra Sauce",
+      "category": "Camilan",
+      "station": "dapur",
+      "active": true,
+      "price": 7000,
+      "options": [
+        "Chili Fat",
+        "Curry Ketchup",
+        "Sweet Relish",
+        "Tartare",
+        "Andalouse",
+        "Spicy Mayo",
+        "Mayonnaise",
+        "Aioli"
+      ]
+    },
+    {
+      "id": "potato-wedges",
+      "name": "Potato Wedges",
+      "category": "Camilan",
+      "station": "dapur",
+      "active": true,
+      "price": 35000
+    },
+    {
+      "id": "cheesy-gravy-fries",
+      "name": "Cheesy Gravy Fries",
+      "category": "Camilan",
+      "station": "dapur",
+      "active": true,
+      "price": 40000
+    },
+    {
+      "id": "chips-dips",
+      "name": "Chips & Dips",
+      "category": "Camilan",
+      "station": "dapur",
+      "active": true,
+      "price": 33000
+    },
+    {
+      "id": "chili-fat-fries",
+      "name": "Chili Fat Fries",
+      "category": "Camilan",
+      "station": "dapur",
+      "active": true,
+      "price": 48000
+    },
+    {
+      "id": "creamy-smoky-carbonara",
+      "name": "Creamy & Smoky Carbonara",
+      "category": "Pasta",
+      "station": "dapur",
+      "active": true,
+      "price": 60000
+    },
+    {
+      "id": "aglio-e-olio",
+      "name": "Aglio e Olio",
+      "category": "Pasta",
+      "station": "dapur",
+      "active": true,
+      "variants": [
+        {
+          "id": "classic",
+          "name": "Classic",
+          "price": 50000
+        },
+        {
+          "id": "shrimp",
+          "name": "Shrimp",
+          "price": 60000
+        }
+      ]
+    },
+    {
+      "id": "beef-lasagna",
+      "name": "Beef Lasagna",
+      "category": "Pasta",
+      "station": "dapur",
+      "active": true,
+      "price": 65000
+    },
+    {
+      "id": "bolognese",
+      "name": "Bolognese",
+      "category": "Pasta",
+      "station": "dapur",
+      "active": true,
+      "price": 60000
+    },
+    {
+      "id": "caesar-salad",
+      "name": "Caesar Salad",
+      "category": "Salad",
+      "station": "dapur",
+      "active": true,
+      "price": 42500
+    },
+    {
+      "id": "mediterranean-salad",
+      "name": "Mediterranean Salad",
+      "category": "Salad",
+      "station": "dapur",
+      "active": true,
+      "price": 45000
+    },
+    {
+      "id": "crispy-belly-salad",
+      "name": "Crispy Belly Salad",
+      "category": "Salad",
+      "station": "dapur",
+      "active": true,
+      "price": 55000
+    },
+    {
+      "id": "fat-joe",
+      "name": "Fat Joe",
+      "category": "Burger",
+      "station": "dapur",
+      "active": true,
+      "price": 60000
+    },
+    {
+      "id": "chiliwaii",
+      "name": "Chiliwaii",
+      "category": "Burger",
+      "station": "dapur",
+      "active": true,
+      "price": 55000
+    },
+    {
+      "id": "sexy-belly",
+      "name": "Sexy Belly",
+      "category": "Burger",
+      "station": "dapur",
+      "active": true,
+      "price": 65000
+    },
+    {
+      "id": "buttermilk-chicken",
+      "name": "Buttermilk Chicken",
+      "category": "Burger",
+      "station": "dapur",
+      "active": true,
+      "price": 57000
+    },
+    {
+      "id": "double-cheeseburger",
+      "name": "Double Cheeseburger",
+      "category": "Burger",
+      "station": "dapur",
+      "active": true,
+      "price": 60000
+    },
+    {
+      "id": "extra-belgian-fries-sauce",
+      "name": "Extra Belgian Fries & Sauce",
+      "category": "Burger",
+      "station": "dapur",
+      "active": true,
+      "price": 20000
+    },
+    {
+      "id": "classic-margherita-pizza",
+      "name": "Classic Margherita Pizza",
+      "category": "Pizza",
+      "station": "dapur",
+      "active": true,
+      "price": 60000
+    },
+    {
+      "id": "mad-mushroom",
+      "name": "Mad Mushroom",
+      "category": "Pizza",
+      "station": "dapur",
+      "active": true,
+      "price": 67000
+    },
+    {
+      "id": "spicy-tuna",
+      "name": "Spicy Tuna",
+      "category": "Pizza",
+      "station": "dapur",
+      "active": true,
+      "price": 70000
+    },
+    {
+      "id": "quattro-formaggi",
+      "name": "Quattro Formaggi",
+      "category": "Pizza",
+      "station": "dapur",
+      "active": true,
+      "price": 87000
+    },
+    {
+      "id": "meat-lover",
+      "name": "Meat Lover",
+      "category": "Pizza",
+      "station": "dapur",
+      "active": true,
+      "price": 95000
+    },
+    {
+      "id": "smoke-beef-hawaii",
+      "name": "Smoke Beef Hawaii",
+      "category": "Pizza",
+      "station": "dapur",
+      "active": true,
+      "price": 75000
+    },
+    {
+      "id": "grilled-chicken-breast",
+      "name": "Grilled Chicken Breast",
+      "category": "Grill",
+      "station": "dapur",
+      "active": true,
+      "price": 60000
+    },
+    {
+      "id": "chicken-shish-kebab",
+      "name": "Chicken Shish Kebab",
+      "category": "Grill",
+      "station": "dapur",
+      "active": true,
+      "price": 70000
+    },
+    {
+      "id": "saka-striploin-steak",
+      "name": "Saka Striploin Steak",
+      "category": "Grill",
+      "station": "dapur",
+      "active": true,
+      "price": 145000
+    },
+    {
+      "id": "saka-tenderloin-steak",
+      "name": "Saka Tenderloin Steak",
+      "category": "Grill",
+      "station": "dapur",
+      "active": true,
+      "price": 145000
+    },
+    {
+      "id": "saka-rib-eye-steak",
+      "name": "Saka Rib Eye Steak",
+      "category": "Grill",
+      "station": "dapur",
+      "active": true,
+      "price": 135000
+    },
+    {
+      "id": "salmon-steak",
+      "name": "Salmon Steak",
+      "category": "Grill",
+      "station": "dapur",
+      "active": true,
+      "price": 115000
+    },
+    {
+      "id": "nasi-goreng-cantonese",
+      "name": "Nasi Goreng Cantonese",
+      "category": "Local Palate",
+      "station": "dapur",
+      "active": true,
+      "price": 50000
+    },
+    {
+      "id": "nasi-goreng-seafood",
+      "name": "Nasi Goreng Seafood",
+      "category": "Local Palate",
+      "station": "dapur",
+      "active": true,
+      "price": 55000
+    },
+    {
+      "id": "iga-bakar",
+      "name": "Iga Bakar",
+      "category": "Local Palate",
+      "station": "dapur",
+      "active": true,
+      "price": 105000
+    },
+    {
+      "id": "kwetiau-goreng",
+      "name": "Kwetiau Goreng",
+      "category": "Local Palate",
+      "station": "dapur",
+      "active": true,
+      "price": 55000
+    },
+    {
+      "id": "nasi-babi-crispy",
+      "name": "Nasi Babi Crispy",
+      "category": "Local Palate",
+      "station": "dapur",
+      "active": true,
+      "price": 55000
+    },
+    {
+      "id": "dori-sambal-matah",
+      "name": "Dori Sambal Matah",
+      "category": "Local Palate",
+      "station": "dapur",
+      "active": true,
+      "price": 55000
+    },
+    {
+      "id": "vietnamese-noodle-soup",
+      "name": "Vietnamese Noodle Soup",
+      "category": "Local Palate",
+      "station": "dapur",
+      "active": true,
+      "price": 68000
+    },
+    {
+      "id": "homemade-churros",
+      "name": "Homemade Churros",
+      "category": "Dessert",
+      "station": "dapur",
+      "active": true,
+      "price": 35000
+    },
+    {
+      "id": "chocolate-lava-cake",
+      "name": "Chocolate Lava Cake",
+      "category": "Dessert",
+      "station": "dapur",
+      "active": true,
+      "price": 42000
+    },
+    {
+      "id": "choco-banana-pizza",
+      "name": "Choco Banana Pizza",
+      "category": "Dessert",
+      "station": "dapur",
+      "active": true,
+      "price": 55000
+    },
+    {
+      "id": "extra-coffee",
+      "name": "Extra Coffee",
+      "category": "Dessert",
+      "station": "dapur",
+      "active": true,
+      "price": 15000
+    },
+    {
+      "id": "virgin-colada",
+      "name": "Virgin Colada",
+      "category": "Mocktail",
+      "station": "bar",
+      "active": true,
+      "price": 30000
+    },
+    {
+      "id": "belgian-flag",
+      "name": "Belgian Flag",
+      "category": "Mocktail",
+      "station": "bar",
+      "active": true,
+      "price": 33000
+    },
+    {
+      "id": "saka-sunset",
+      "name": "Saka Sunset",
+      "category": "Mocktail",
+      "station": "bar",
+      "active": true,
+      "price": 38000
+    },
+    {
+      "id": "saka-fruit-punch",
+      "name": "Saka Fruit Punch",
+      "category": "Mocktail",
+      "station": "bar",
+      "active": true,
+      "price": 33000
+    },
+    {
+      "id": "virgin-mojito",
+      "name": "Virgin Mojito",
+      "category": "Mocktail",
+      "station": "bar",
+      "active": true,
+      "variants": [
+        {
+          "id": "classic",
+          "name": "Classic",
+          "price": 30000
+        },
+        {
+          "id": "strawberry",
+          "name": "Strawberry",
+          "price": 33000
+        },
+        {
+          "id": "lychee",
+          "name": "Lychee",
+          "price": 35000
+        }
+      ]
+    },
+    {
+      "id": "strawberry-lassie",
+      "name": "Strawberry Lassie",
+      "category": "Smoothies",
+      "station": "bar",
+      "active": true,
+      "price": 33000
+    },
+    {
+      "id": "strawberry-slush",
+      "name": "Strawberry Slush",
+      "category": "Smoothies",
+      "station": "bar",
+      "active": true,
+      "price": 28000
+    },
+    {
+      "id": "chocolate-milkshake",
+      "name": "Chocolate Milkshake",
+      "category": "Smoothies",
+      "station": "bar",
+      "active": true,
+      "price": 33000
+    },
+    {
+      "id": "avocado-chocolate",
+      "name": "Avocado Chocolate",
+      "category": "Smoothies",
+      "station": "bar",
+      "active": true,
+      "price": 33000
+    },
+    {
+      "id": "banana-smoothie",
+      "name": "Banana Smoothie",
+      "category": "Smoothies",
+      "station": "bar",
+      "active": true,
+      "price": 33000
+    },
+    {
+      "id": "strawberry-smoothie",
+      "name": "Strawberry Smoothie",
+      "category": "Smoothies",
+      "station": "bar",
+      "active": true,
+      "price": 33000
+    },
+    {
+      "id": "pina-berry",
+      "name": "Piña Berry",
+      "category": "Smoothies",
+      "station": "bar",
+      "active": true,
+      "price": 35000
+    },
+    {
+      "id": "sakura-lemonade",
+      "name": "Sakura Lemonade",
+      "category": "Lemonade",
+      "station": "bar",
+      "active": true,
+      "price": 30000
+    },
+    {
+      "id": "twist-berry",
+      "name": "Twist Berry",
+      "category": "Lemonade",
+      "station": "bar",
+      "active": true,
+      "price": 30000
+    },
+    {
+      "id": "mona-lisa",
+      "name": "Mona Lisa",
+      "category": "Lemonade",
+      "station": "bar",
+      "active": true,
+      "price": 33000
+    },
+    {
+      "id": "lemon-squash",
+      "name": "Lemon Squash",
+      "category": "Lemonade",
+      "station": "bar",
+      "active": true,
+      "price": 28000
+    },
+    {
+      "id": "fresh-juice",
+      "name": "Fresh Juice",
+      "category": "Jus",
+      "station": "bar",
+      "active": true,
+      "variants": [
+        {
+          "id": "mangga",
+          "name": "Mangga",
+          "price": 33000
+        },
+        {
+          "id": "alpukat",
+          "name": "Alpukat",
+          "price": 33000
+        },
+        {
+          "id": "nanas",
+          "name": "Nanas",
+          "price": 33000
+        },
+        {
+          "id": "semangka",
+          "name": "Semangka",
+          "price": 33000
+        },
+        {
+          "id": "melon",
+          "name": "Melon",
+          "price": 33000
+        }
+      ]
+    },
+    {
+      "id": "hot-tea-dilmah",
+      "name": "Hot Tea Dilmah",
+      "category": "Teh",
+      "station": "bar",
+      "active": true,
+      "price": 25000
+    },
+    {
+      "id": "ice-tea",
+      "name": "Ice Tea",
+      "category": "Teh",
+      "station": "bar",
+      "active": true,
+      "price": 22000
+    },
+    {
+      "id": "ice-lychee-tea",
+      "name": "Ice Lychee Tea",
+      "category": "Teh",
+      "station": "bar",
+      "active": true,
+      "price": 28000
+    },
+    {
+      "id": "lemon-tea",
+      "name": "Lemon Tea",
+      "category": "Teh",
+      "station": "bar",
+      "active": true,
+      "price": 25000
+    },
+    {
+      "id": "mineral-water",
+      "name": "Mineral Water",
+      "category": "Minuman nonalkohol",
+      "station": "bar",
+      "active": true,
+      "price": 23000
+    },
+    {
+      "id": "sparkling-water",
+      "name": "Sparkling Water",
+      "category": "Minuman nonalkohol",
+      "station": "bar",
+      "active": true,
+      "price": 25000
+    },
+    {
+      "id": "soft-drinks",
+      "name": "Soft Drinks",
+      "category": "Minuman nonalkohol",
+      "station": "bar",
+      "active": true,
+      "price": 22000,
+      "options": [
+        "Sprite",
+        "Fanta",
+        "Cola"
+      ]
+    },
+    {
+      "id": "schweppes",
+      "name": "Schweppes",
+      "category": "Minuman nonalkohol",
+      "station": "bar",
+      "active": true,
+      "price": 22000,
+      "options": [
+        "Tonic",
+        "Ginger Ale"
+      ]
+    },
+    {
+      "id": "red-bull-energy",
+      "name": "Red Bull Energy",
+      "category": "Minuman nonalkohol",
+      "station": "bar",
+      "active": true,
+      "price": 45000
+    },
+    {
+      "id": "kratingdaeng",
+      "name": "Kratingdaeng",
+      "category": "Minuman nonalkohol",
+      "station": "bar",
+      "active": true,
+      "price": 25000
+    },
+    {
+      "id": "pocca-green-tea",
+      "name": "Pocca Green Tea",
+      "category": "Minuman nonalkohol",
+      "station": "bar",
+      "active": true,
+      "price": 22000
+    },
+    {
+      "id": "bintang-zero",
+      "name": "Bintang Zero",
+      "category": "Minuman nonalkohol",
+      "station": "bar",
+      "active": true,
+      "price": 35000
+    },
+    {
+      "id": "espresso",
+      "name": "Espresso",
+      "category": "Kopi",
+      "station": "bar",
+      "active": true,
+      "price": 20000
+    },
+    {
+      "id": "americano",
+      "name": "Americano",
+      "category": "Kopi",
+      "station": "bar",
+      "active": true,
+      "price": 27000
+    },
+    {
+      "id": "cafe-latte",
+      "name": "Café Latte",
+      "category": "Kopi",
+      "station": "bar",
+      "active": true,
+      "price": 30000
+    },
+    {
+      "id": "cappuccino",
+      "name": "Cappuccino",
+      "category": "Kopi",
+      "station": "bar",
+      "active": true,
+      "price": 30000
+    },
+    {
+      "id": "affogato",
+      "name": "Affogato",
+      "category": "Kopi",
+      "station": "bar",
+      "active": true,
+      "price": 33000
+    },
+    {
+      "id": "frappe-vanilla-latte",
+      "name": "Frappe Vanilla Latte",
+      "category": "Kopi",
+      "station": "bar",
+      "active": true,
+      "price": 33000
+    },
+    {
+      "id": "frappe-caramel",
+      "name": "Frappe Caramel",
+      "category": "Kopi",
+      "station": "bar",
+      "active": true,
+      "price": 33000
+    },
+    {
+      "id": "bintang-on-tap",
+      "name": "Bintang On Tap",
+      "category": "Bir tap",
+      "station": "bar",
+      "active": true,
+      "variants": [
+        {
+          "id": "s",
+          "name": "S",
+          "price": 44000
+        },
+        {
+          "id": "m",
+          "name": "M",
+          "price": 55000
+        },
+        {
+          "id": "p",
+          "name": "P",
+          "price": 75000
+        },
+        {
+          "id": "l",
+          "name": "L",
+          "price": 130000
+        },
+        {
+          "id": "pitcher",
+          "name": "Pitcher",
+          "price": 205000
+        }
+      ]
+    },
+    {
+      "id": "heineken-on-tap",
+      "name": "Heineken On Tap",
+      "category": "Bir tap",
+      "station": "bar",
+      "active": true,
+      "variants": [
+        {
+          "id": "s",
+          "name": "S",
+          "price": 52000
+        },
+        {
+          "id": "m",
+          "name": "M",
+          "price": 75000
+        },
+        {
+          "id": "p",
+          "name": "P",
+          "price": 105000
+        },
+        {
+          "id": "l",
+          "name": "L",
+          "price": 170000
+        },
+        {
+          "id": "xl",
+          "name": "XL",
+          "price": 225000
+        },
+        {
+          "id": "pitcher",
+          "name": "Pitcher",
+          "price": 375000
+        }
+      ]
+    },
+    {
+      "id": "albens-apple-mango",
+      "name": "Albens Apple Mango",
+      "category": "Cider",
+      "station": "bar",
+      "active": true,
+      "price": 70000
+    },
+    {
+      "id": "albens-apple-strawberry",
+      "name": "Albens Apple Strawberry",
+      "category": "Cider",
+      "station": "bar",
+      "active": true,
+      "price": 70000
+    },
+    {
+      "id": "albens-original",
+      "name": "Albens Original",
+      "category": "Cider",
+      "station": "bar",
+      "active": true,
+      "price": 65000
+    },
+    {
+      "id": "caipirinha",
+      "name": "Caipirinha",
+      "category": "Cocktail",
+      "station": "bar",
+      "active": true,
+      "price": 80000
+    },
+    {
+      "id": "daiquiri-classic",
+      "name": "Daiquiri Classic",
+      "category": "Cocktail",
+      "station": "bar",
+      "active": true,
+      "price": 80000
+    },
+    {
+      "id": "espresso-martini",
+      "name": "Espresso Martini",
+      "category": "Cocktail",
+      "station": "bar",
+      "active": true,
+      "price": 105000
+    },
+    {
+      "id": "long-island-ice-tea",
+      "name": "Long Island Ice Tea",
+      "category": "Cocktail",
+      "station": "bar",
+      "active": true,
+      "price": 115000
+    },
+    {
+      "id": "mai-tai",
+      "name": "Mai Tai",
+      "category": "Cocktail",
+      "station": "bar",
+      "active": true,
+      "price": 95000
+    },
+    {
+      "id": "classic-margarita",
+      "name": "Classic Margarita",
+      "category": "Cocktail",
+      "station": "bar",
+      "active": true,
+      "price": 105000
+    },
+    {
+      "id": "old-fashioned",
+      "name": "Old Fashioned",
+      "category": "Cocktail",
+      "station": "bar",
+      "active": true,
+      "price": 110000
+    },
+    {
+      "id": "negroni",
+      "name": "Negroni",
+      "category": "Cocktail",
+      "station": "bar",
+      "active": true,
+      "price": 115000
+    },
+    {
+      "id": "cosmopolitan",
+      "name": "Cosmopolitan",
+      "category": "Cocktail",
+      "station": "bar",
+      "active": true,
+      "price": 100000
+    },
+    {
+      "id": "singapore-sling",
+      "name": "Singapore Sling",
+      "category": "Cocktail",
+      "station": "bar",
+      "active": true,
+      "price": 105000
+    },
+    {
+      "id": "tropical-sangria-cocktail",
+      "name": "Tropical Sangria Cocktail",
+      "category": "Cocktail",
+      "station": "bar",
+      "active": true,
+      "price": 95000
+    },
+    {
+      "id": "dark-stormy",
+      "name": "Dark & Stormy",
+      "category": "Cocktail",
+      "station": "bar",
+      "active": true,
+      "price": 110000
+    },
+    {
+      "id": "sakapatat-draft-island",
+      "name": "Sakapatat Draft Island",
+      "category": "Cocktail",
+      "station": "bar",
+      "active": true,
+      "price": 110000
+    },
+    {
+      "id": "frozen-margarita",
+      "name": "Frozen Margarita",
+      "category": "Cocktail",
+      "station": "bar",
+      "active": true,
+      "price": 105000
+    },
+    {
+      "id": "daiquiri-strawberry-slush",
+      "name": "Daiquiri Strawberry Slush",
+      "category": "Cocktail",
+      "station": "bar",
+      "active": true,
+      "price": 110000
+    },
+    {
+      "id": "whiskey-sour",
+      "name": "Whiskey Sour",
+      "category": "Cocktail",
+      "station": "bar",
+      "active": true,
+      "price": 100000
+    },
+    {
+      "id": "gin-sour",
+      "name": "Gin Sour",
+      "category": "Cocktail",
+      "station": "bar",
+      "active": true,
+      "price": 100000
+    },
+    {
+      "id": "saka-sour",
+      "name": "Saka Sour",
+      "category": "Cocktail",
+      "station": "bar",
+      "active": true,
+      "price": 115000
+    },
+    {
+      "id": "amaretto-sour",
+      "name": "Amaretto Sour",
+      "category": "Cocktail",
+      "station": "bar",
+      "active": true,
+      "price": 105000
+    },
+    {
+      "id": "house-wine",
+      "name": "House Wine",
+      "category": "Wine gelas",
+      "station": "bar",
+      "active": true,
+      "variants": [
+        {
+          "id": "gelas-lokal",
+          "name": "Gelas lokal",
+          "price": 75000
+        },
+        {
+          "id": "gelas-impor",
+          "name": "Gelas impor",
+          "price": 95000
+        }
+      ]
+    },
+    {
+      "id": "tropical-sangria",
+      "name": "Tropical Sangria",
+      "category": "Wine gelas",
+      "station": "bar",
+      "active": true,
+      "price": 110000
+    },
+    {
+      "id": "tolten-merlot",
+      "name": "Tolten Merlot",
+      "category": "Red wine",
+      "station": "bar",
+      "active": true,
+      "price": 395000
+    },
+    {
+      "id": "udaca-dao",
+      "name": "Udaca Dao",
+      "category": "Red wine",
+      "station": "bar",
+      "active": true,
+      "price": 450000
+    },
+    {
+      "id": "trapiche-merlot",
+      "name": "Trapiche Merlot",
+      "category": "Red wine",
+      "station": "bar",
+      "active": true,
+      "price": 495000
+    },
+    {
+      "id": "les-alyses-cabernet-sauvignon",
+      "name": "Les Alyses Cabernet Sauvignon",
+      "category": "Red wine",
+      "station": "bar",
+      "active": true,
+      "price": 550000
+    },
+    {
+      "id": "les-alyses-merlot",
+      "name": "Les Alyses Merlot",
+      "category": "Red wine",
+      "station": "bar",
+      "active": true,
+      "price": 550000
+    },
+    {
+      "id": "rothbury-estate-shiraz-cabernet",
+      "name": "Rothbury Estate Shiraz Cabernet",
+      "category": "Red wine",
+      "station": "bar",
+      "active": true,
+      "price": 550000
+    },
+    {
+      "id": "hahn-merlot",
+      "name": "Hahn Merlot",
+      "category": "Red wine",
+      "station": "bar",
+      "active": true,
+      "price": 750000
+    },
+    {
+      "id": "tolten-chardonnay",
+      "name": "Tolten Chardonnay",
+      "category": "White wine",
+      "station": "bar",
+      "active": true,
+      "price": 395000
+    },
+    {
+      "id": "tierra-del-fuego-sauvignon-blanc",
+      "name": "Tierra Del Fuego Sauvignon Blanc",
+      "category": "White wine",
+      "station": "bar",
+      "active": true,
+      "price": 475000
+    },
+    {
+      "id": "carmen-frida-reserva-sauvignon-blanc",
+      "name": "Carmen Frida Reserva Sauvignon Blanc",
+      "category": "White wine",
+      "station": "bar",
+      "active": true,
+      "price": 550000
+    },
+    {
+      "id": "trapiche-pinot-grigio",
+      "name": "Trapiche Pinot Grigio",
+      "category": "White wine",
+      "station": "bar",
+      "active": true,
+      "price": 495000
+    },
+    {
+      "id": "rothbury-estate-chardonnay",
+      "name": "Rothbury Estate Chardonnay",
+      "category": "White wine",
+      "station": "bar",
+      "active": true,
+      "price": 550000
+    },
+    {
+      "id": "7-hills-sweet-red",
+      "name": "7 Hills Sweet Red",
+      "category": "Sweet wine",
+      "station": "bar",
+      "active": true,
+      "price": 395000
+    },
+    {
+      "id": "7-hills-sweet-rose",
+      "name": "7 Hills Sweet Rose",
+      "category": "Sweet wine",
+      "station": "bar",
+      "active": true,
+      "price": 395000
+    },
+    {
+      "id": "bottega-petalo-il-vino-dell-amore-moscat",
+      "name": "Bottega Petalo Il Vino Dell Amore Moscato",
+      "category": "Sparkling wine",
+      "station": "bar",
+      "active": true,
+      "price": 595000
+    },
+    {
+      "id": "maison-castel-ice-cuvee-rose",
+      "name": "Maison Castel Ice Cuvee Rose",
+      "category": "Sparkling wine",
+      "station": "bar",
+      "active": true,
+      "price": 650000
+    }
+  ],
+  "tables": [
+    {
+      "id": "G01",
+      "area": "Garden",
+      "seats": 4,
+      "active": true
+    },
+    {
+      "id": "G02",
+      "area": "Garden",
+      "seats": 4,
+      "active": true
+    },
+    {
+      "id": "G03",
+      "area": "Garden",
+      "seats": 2,
+      "active": true
+    },
+    {
+      "id": "G04",
+      "area": "Garden",
+      "seats": 6,
+      "active": true
+    },
+    {
+      "id": "G05",
+      "area": "Garden",
+      "seats": 4,
+      "active": true
+    },
+    {
+      "id": "G06",
+      "area": "Garden",
+      "seats": 2,
+      "active": true
+    },
+    {
+      "id": "T01",
+      "area": "Teras",
+      "seats": 4,
+      "active": true
+    },
+    {
+      "id": "T02",
+      "area": "Teras",
+      "seats": 2,
+      "active": true
+    },
+    {
+      "id": "T03",
+      "area": "Teras",
+      "seats": 6,
+      "active": true
+    },
+    {
+      "id": "T04",
+      "area": "Teras",
+      "seats": 4,
+      "active": true
+    },
+    {
+      "id": "B01",
+      "area": "Bar",
+      "seats": 2,
+      "active": true
+    },
+    {
+      "id": "B02",
+      "area": "Bar",
+      "seats": 2,
+      "active": true
+    }
+  ]
+}
