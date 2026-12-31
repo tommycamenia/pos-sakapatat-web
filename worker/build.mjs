@@ -5,6 +5,8 @@ if (!manifest.project_id || manifest.d1 !== 'DB') throw new Error('Site identity
 const assets = {}
 for (const [route, path, mime] of [
   ['/', 'public/index.html', 'text/html'],
+  ['/admin', 'public/admin.html', 'text/html'],
+  ['/admin.js', 'public/admin.js', 'text/javascript'],
   ['/app.js', 'public/app.js', 'text/javascript'],
   ['/styles.css', 'public/styles.css', 'text/css'],
   ['/sakapatat-logo.jpeg', 'public/sakapatat-logo.jpeg', 'image/jpeg'],
@@ -13,12 +15,13 @@ for (const [route, path, mime] of [
   assets[route] = [mime, await readFile(path, encoding), encoding]
 }
 
-const sources = await Promise.all(['menu.js', 'worker/pos.js', 'worker/index.js'].map(path => readFile(path, 'utf8')))
-const [menu, core, worker] = sources.map(source => source.replace(/^import .*\n/gm, ''))
+const sources = await Promise.all(['menu.js', 'worker/pos.js', 'worker/staff.js', 'worker/index.js'].map(path => readFile(path, 'utf8')))
+const [menu, core, staff, worker] = sources.map(source => source.replace(/^import .*\n/gm, ''))
 const entry = [
   'const assets = ' + JSON.stringify(assets),
   menu.replace(/^export /gm, ''),
   core.replace(/^export /gm, ''),
+  staff,
   worker,
 ].join('\n\n')
 await mkdir('dist/server', { recursive: true })

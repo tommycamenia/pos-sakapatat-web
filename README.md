@@ -2,7 +2,16 @@
 
 MVP untuk operasional dine-in Sakapatat Beer Garden, Jl. Diponegoro No. 24, Semarang. Antarmuka berbahasa Indonesia, nominal dalam rupiah, dan waktu memakai zona Asia/Jakarta. Denah dan kapasitas meja adalah data demo.
 
-## Menjalankan
+## Produksi
+
+Branch `production` menerbitkan Worker ke GPT Site privat dengan database D1 khusus produksi. Katalog, meja, dan transaksi dimulai kosong. Pemilik Site menjadi admin awal melalui `POS_OWNER_EMAIL` yang dikonfigurasi sebagai secret Sites. Identitas staf ditangani oleh login ChatGPT.
+
+1. Tambahkan email staf dan perannya di **Panel Admin → Staf**. Berikan akses Site kepada email yang sama lewat pengaturan berbagi GPT Sites. Kedua izin dibutuhkan.
+2. Masukkan menu, harga, dan meja yang sudah disahkan di panel admin. Shift pertama memerlukan setidaknya satu meja dan satu menu aktif.
+3. Gunakan **Panel Admin → Audit** untuk melihat 100 aktivitas terakhir. Database mencatat perubahan staf, master data, dan aksi operasional yang berhasil. Penonaktifan akun menghentikan akses aplikasi pada permintaan berikutnya.
+4. Kasir mencatat QRIS dan kartu setelah memverifikasi perangkat merchant. Pengaturan pajak, service charge, refund, dan integrasi printer outlet masih perlu diselesaikan sebelum memakai POS untuk transaksi nyata.
+
+## Menjalankan demo lokal
 
 Gunakan Node.js 24 atau lebih baru. Aplikasi memakai modul bawaan Node.js dan tidak memerlukan instalasi paket.
 
@@ -24,9 +33,9 @@ Layar membaca pembaruan dari server setiap beberapa detik. Pesanan di draft bera
 
 ## Ruang lingkup demo
 
-Katalog adalah pilihan produk dari [menu restoran](https://online.fliphtml5.com/brgzy/byca/), [menu bar](https://online.fliphtml5.com/ixeum/posy/), dan [menu wine](https://online.fliphtml5.com/ixeum/hgqt/). Harga, denah, dan struk dipakai untuk simulasi. Total tagihan demo memakai harga item dengan pembulatan rupiah. PBJT dan service charge belum diterapkan.
+Pada demo lokal, katalog adalah pilihan produk dari [menu restoran](https://online.fliphtml5.com/brgzy/byca/), [menu bar](https://online.fliphtml5.com/ixeum/posy/), dan [menu wine](https://online.fliphtml5.com/ixeum/hgqt/). Harga, denah, dan struk dipakai untuk simulasi. Total tagihan demo memakai harga item dengan pembulatan rupiah. PBJT dan service charge belum diterapkan.
 
-Kasir mencatat QRIS dan kartu setelah konfirmasi pada aplikasi merchant atau terminal EDC. Integrasi pembayaran, inventaris, izin per petugas, refund, dan mode offline berada di luar MVP ini. Server terikat ke localhost secara default karena demo belum memiliki autentikasi.
+Server Node.js lokal terikat ke localhost dan menjalankan demo tanpa autentikasi. Pengujian Worker produksi menggunakan database SQLite sementara dengan antarmuka D1. Integrasi pembayaran, inventaris, refund, dan mode offline belum tersedia.
 
 Logo outlet bersumber dari [profil resmi Sakapatat Semarang](https://linktr.ee/sakapatatsemarang).
 

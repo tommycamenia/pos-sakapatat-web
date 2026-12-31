@@ -15,6 +15,8 @@ const pages = {
   bar: ['♧', 'Layar bar'],
   shift: ['◷', 'Kas & shift'],
 }
+const rolePages = { pelayan: ['meja', 'menu'], dapur: ['dapur'], bar: ['bar'] }
+const canCash = () => !state.actor || ['admin', 'supervisor', 'kasir'].includes(state.actor.role)
 const methodNames = { tunai: 'Tunai', qris: 'QRIS', kartu: 'Kartu / EDC' }
 const ticketNames = { baru: 'Baru', diproses: 'Diproses', siap: 'Siap' }
 const drafts = new Map()
@@ -62,9 +64,17 @@ function notify(message, error = false) {
 async function refresh() {
   try {
     const response = await fetch('/api/state', { cache: 'no-store' })
+    if ([401, 403].includes(response.status)) {
+      state = undefined
+      if (dialog.open) dialog.close()
+      app.innerHTML = `<main class="main"><h1>Akses staf</h1><p>${response.status === 403 ?
+        'Akun Anda belum terdaftar. Hubungi admin outlet.' : 'Gunakan akun ChatGPT yang terdaftar sebagai staf.'}</p>
+        <a class="button primary" href="/signin-with-chatgpt?return_to=/" target="_top">Masuk dengan ChatGPT</a></main>`
+      return
+    }
     if (!response.ok) throw new Error('Server sedang tidak dapat dijangkau.')
     const data = await response.json()
-    const redraw = !state || data.version > state.version || stale
+    const redraw = !state || data.version > state.version || data.actor?.role !== state.actor?.role || stale
     if (!state || data.version >= state.version) state = data
     stale = false
     if (redraw) render()
@@ -121,7 +131,9 @@ function cryptoId() {
 function render() {
   const field = document.activeElement
   const cursor = field?.id === 'menu-search' ? field.selectionStart : null
-  if (!Object.hasOwn(pages, view)) view = 'meja'
+  const accessible = rolePages[state.actor?.role] ?? Object.keys(pages)
+  if (!accessible.includes(view)) view = accessible[0]
+  if (!state.tables.some(table => table.id === tableId)) tableId = state.tables[0]?.id
   const shift = activeShift()
   const content = {
     meja: renderFloor, menu: renderMenu, dapur: () => renderStation('dapur'),
@@ -136,25 +148,28 @@ function render() {
         <div class="outlet"><span class="outlet-icon" aria-hidden="true">⌂</span><span><strong>Semarang</strong><small>Diponegoro 24, Candisari</small></span></div>
         <nav aria-label="Navigasi utama">
           <p class="nav-label">OPERASIONAL</p>
-          ${Object.entries(pages).map(([id, [icon, title]]) => {
+          ${accessible.map(id => {
+            const [icon, title] = pages[id]
             const count = shiftTickets().filter(ticket => ticket.station === id && ticket.status !== 'siap').length
             return `<a href="#${id}" class="nav-link ${view === id ? 'active' : ''}" ${view === id ? 'aria-current="page"' : ''}><span class="nav-icon" aria-hidden="true">${icon}</span><span>${title}</span>${count ? `<b>${count}</b>` : ''}</a>`
           }).join('')}
+          ${state.actor?.role === 'admin' ? '<a class="nav-link" href="/admin">Panel admin</a>' : ''}
         </nav>
         <div class="sidebar-bottom">
-          <span class="avatar">${shift ? escape(shift.cashier.slice(0, 2).toUpperCase()) : 'SP'}</span>
-          <span><strong>${escape(shift?.cashier ?? 'Sakapatat POS')}</strong><small>${shift ? 'Kasir shift' : 'Outlet Semarang'}</small></span>
+          <span class="avatar">${shift?.cashier ? escape(shift.cashier.slice(0, 2).toUpperCase()) : 'SP'}</span>
+          <span><strong>${escape(state.actor?.name ?? shift?.cashier ?? 'Sakapatat POS')}</strong><small>${escape(state.actor?.role ?? (shift ? 'Kasir shift' : 'Outlet Semarang'))}</small></span>
         </div>
       </aside>
       <div class="workspace">
         <header class="topbar">
           <div class="breadcrumb"><span>Operasional</span><span aria-hidden="true">/</span><strong>${pages[view][1]}</strong></div>
           <div class="top-actions">${badge(stale ? 'Koneksi terputus' : shift ? 'Shift aktif' : 'Shift belum dibuka', stale ? 'orange' : shift ? 'green' : 'neutral')}
-            ${button(shift ? 'Lihat shift' : '+ Buka shift', shift ? 'go-shift' : 'open-shift', shift ? 'secondary compact' : 'primary compact')}
+            ${canCash() ? button(shift ? 'Lihat shift' : '+ Buka shift', shift ? 'go-shift' : 'open-shift', shift ? 'secondary compact' : 'primary compact') : ''}
+            ${state.actor ? '<a class="button secondary compact" href="/signout-with-chatgpt?return_to=/" target="_top">Keluar</a>' : ''}
           </div>
         </header>
         <main class="main">${content}</main>
-        <footer><span>Sakapatat Beer Garden · Semarang</span><span>Lingkungan demo · Harga simulasi</span></footer>
+        <footer><span>Sakapatat Beer Garden · Semarang</span><span>${state.actor ? 'Produksi · Akses staf' : 'Lingkungan demo · Harga simulasi'}</span></footer>
       </div>
     </div>`
   if (cursor !== null) {
@@ -205,6 +220,7 @@ function stat(icon, title, number, caption, tone = '') {
 
 function renderBill() {
   const table = state.tables.find(item => item.id === tableId)
+  if (!table) return '<section class="panel shift-empty"><p>Belum ada meja aktif. Minta admin menyiapkan denah.</p></section>'
   const order = orderAt(tableId)
   const draft = order ? draftFor(order.id) : []
   const due = order ? total(order.lines) - paid(order) : 0
@@ -224,12 +240,12 @@ function renderBill() {
         <div class="bill-row total"><span>Sisa tagihan</span><strong>${rp(due)}</strong></div>
         ${view === 'meja' ? button('+ Pilih menu', 'go-menu', 'secondary wide') : ''}
         ${draft.length ? button('Kirim ke dapur / bar', 'send', 'primary wide') : ''}
-        ${button('Terima pembayaran', 'pay', draft.length ? 'secondary wide' : 'primary wide', '', due <= 0 || !!draft.length)}
+        ${canCash() ? button('Terima pembayaran', 'pay', draft.length ? 'secondary wide' : 'primary wide', '', due <= 0 || !!draft.length) : ''}
         ${!order.lines.length && !draft.length ? button('Batalkan buka meja', 'release-table', 'plain wide') : ''}
       </div>` : `
       <div class="bill-body">${empty('▤', 'Belum ada tagihan', 'Buka meja untuk mulai mencatat pesanan tamu.')}</div>
       <div class="bill-bottom"><div class="bill-row total"><span>Sisa tagihan</span><strong>${rp(0)}</strong></div>
-      ${button(activeShift() ? '+ Buka meja' : '+ Buka shift', activeShift() ? 'open-table' : 'open-shift', 'primary wide')}</div>`}
+      ${activeShift() || canCash() ? button(activeShift() ? '+ Buka meja' : '+ Buka shift', activeShift() ? 'open-table' : 'open-shift', 'primary wide') : '<small>Kasir perlu membuka shift.</small>'}</div>`}
   </section>`
 }
 
@@ -250,7 +266,7 @@ function renderMenu() {
     item.name.toLowerCase().includes(search.trim().toLowerCase()))
   return `${heading('Menu & Pesanan', 'Tambahkan item, lalu kirim ke stasiun yang menyiapkannya.')}
     <div class="columns"><section class="panel catalog">
-      <div class="panel-head"><div><h2>Katalog menu</h2><small>Katalog demo Sakapatat Semarang</small></div>
+      <div class="panel-head"><div><h2>Katalog menu</h2><small>Katalog Sakapatat Semarang</small></div>
         <label class="table-picker">Meja <select id="table-picker">${state.tables.map(table => `
           <option value="${table.id}" ${table.id === tableId ? 'selected' : ''}>${table.id}${orderAt(table.id) ? ' · Terisi' : ''}</option>`).join('')}</select></label>
       </div>
@@ -471,7 +487,7 @@ function showReceipt(order) {
     ${order.lines.map(line => billLine(line)).join('')}
     <div class="bill-row total"><span>Total</span><strong>${rp(total(order.lines))}</strong></div>
     ${order.payments.map(item => `<div class="bill-row"><span>${methodNames[item.method]}${item.reference ? ' · ' + escape(item.reference) : ''}</span><strong>${rp(item.amount)}</strong></div>`).join('')}
-    <p class="hint">Struk simulasi</p></div>`, 'Cetak', () => {
+    ${state.actor ? '' : '<p class="hint">Struk simulasi</p>'}</div>`, 'Cetak', () => {
     window.print()
     return false
   })

@@ -1,5 +1,3 @@
-import { menu, tables } from '../menu.js'
-
 const randomUUID = () => crypto.randomUUID()
 const methods = ['tunai', 'qris', 'kartu']
 const idr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' })
@@ -36,7 +34,7 @@ function openOrder(state, id) {
   return order
 }
 
-function makeLine(input) {
+function makeLine(input, menu) {
   requireValue(input && typeof input === 'object', 'Item pesanan tidak valid.')
   const product = menu.find(item => item.id === input.productId)
   requireValue(product, 'Menu tidak ditemukan.')
@@ -53,7 +51,7 @@ function makeLine(input) {
   }
 }
 
-export function act(state, input) {
+export function act(state, input, menu, tables) {
   const now = new Date().toISOString()
   switch (input.action) {
     case 'open-shift': {
@@ -83,7 +81,7 @@ export function act(state, input) {
       const order = openOrder(state, input.orderId)
       requireValue(Array.isArray(input.lines) && input.lines.length > 0 && input.lines.length <= 100,
         'Tambahkan item sebelum mengirim pesanan.')
-      const lines = input.lines.map(makeLine)
+      const lines = input.lines.map(line => makeLine(line, menu))
       order.lines.push(...lines)
       for (const station of ['dapur', 'bar']) {
         const stationLines = lines.filter(line => line.station === station)
