@@ -184,8 +184,23 @@ dialog::backdrop { background: #2228208c; }
 .dialog-body label { display: grid; gap: 5px; font-size: 12px; font-weight: 750; }
 .dialog-body .hint { margin-top: 5px; }
 .dialog-total { font-size: 18px; font-weight: 800; }
-.receipt h3 { font-size: 17px; }
-.receipt p { margin: 4px 0; }
+.receipt-controls { display: grid; gap: 4px; }
+dialog:has(.receipt) .form-error:empty { display: none; }
+.receipt {
+  width: 80mm; max-width: 100%; margin-inline: auto; padding: 3mm;
+  background: white; color: #161616; border: 1px solid var(--line);
+  font-size: 11px; line-height: 1.35;
+}
+.receipt[data-width="58"] { width: 58mm; }
+.receipt-header { text-align: center; border-bottom: 1px dashed currentColor; padding-bottom: 2mm; }
+.receipt-logo { display: block; width: 32mm; height: 20mm; object-fit: cover; margin: 0 auto 2mm; }
+.receipt h3 { font-size: 13px; }
+.receipt p { margin: 2px 0; }
+.receipt .line { grid-template-columns: auto minmax(0, 1fr) auto; gap: 5px; }
+.receipt .line > strong, .receipt .bill-row > strong { white-space: nowrap; }
+.receipt .bill-row { font-size: 11px; }
+.receipt .bill-row.total { border-top: 1px dashed currentColor; margin-top: 2mm; }
+.receipt .bill-row.total strong { font-size: 13px; }
 #notice { position: fixed; right: 16px; bottom: 15px; z-index: 2; max-width: min(380px, 90vw); padding: 10px 14px; border-radius: 8px; background: var(--dark); color: #fff; opacity: 0; pointer-events: none; }
 #notice.error { background: #902f20; }
 #notice.visible { opacity: 1; }
@@ -225,9 +240,18 @@ dialog .form-error { color: #8e2e19; margin-top: 6px; font-size: 12px; }
   .table-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media print {
-  #app, #notice, .dialog-head, .dialog-actions { display: none !important; }
-  dialog[open] { position: static; display: block; width: 100%; max-height: none; border: 0; box-shadow: none; }
+  @page { margin: 0; }
+  #app, #notice, .dialog-head, .dialog-actions, .form-error, .receipt-controls { display: none !important; }
+  dialog[open] {
+    position: static; display: block; width: 100%; max-width: none; max-height: none;
+    margin: 0; overflow: visible; border: 0; box-shadow: none;
+  }
   dialog::backdrop { background: none; }
+  .dialog-body { display: block; padding: 0; }
+  .receipt { margin: 0; border: 0; }
+  .receipt-logo { filter: grayscale(1) contrast(5); }
+  .receipt .line, .receipt .bill-row, .receipt-header { break-inside: avoid; }
+  .receipt small, .receipt .qty { color: inherit; }
   body { background: white; }
 }
 

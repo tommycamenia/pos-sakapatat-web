@@ -484,14 +484,36 @@ function shiftActions(action) {
 
 function showReceipt(order) {
   if (!order?.closedAt || order.cancelled) return
-  modal('Struk pembayaran', `<div class="receipt"><h3>Sakapatat Beer Garden</h3>
-    <p>Semarang · Jl. Diponegoro No. 24</p><p>Meja ${order.tableId} · #${String(order.number).padStart(4, '0')} · ${time(order.closedAt)}</p>
-    ${order.lines.map(line => billLine(line)).join('')}
-    <div class="bill-row total"><span>Total</span><strong>${rp(total(order.lines))}</strong></div>
-    ${order.payments.map(item => `<div class="bill-row"><span>${methodNames[item.method]}${item.reference ? ' · ' + escape(item.reference) : ''}</span><strong>${rp(item.amount)}</strong></div>`).join('')}
-    ${state.actor ? '' : '<p class="hint">Struk simulasi</p>'}</div>`, 'Cetak', () => {
-    window.print()
+  const paperControl = select('Lebar kertas', 'receipt-width', [['58', '58 mm'], ['80', '80 mm']])
+  modal('Struk pembayaran', `
+    <div class="receipt-controls">${paperControl}
+      <p class="hint">Pilih lebar yang sama di pengaturan printer.</p>
+    </div>
+    <article class="receipt" data-width="80" aria-label="Pratinjau struk pembayaran">
+      <header class="receipt-header">
+        <img class="receipt-logo" src="/sakapatat-logo.jpeg" width="400" height="400" alt="Logo Sakapatat Semarang">
+        <h3>Sakapatat Beer Garden</h3>
+        <p>Semarang · Jl. Diponegoro No. 24</p>
+        <p>Meja ${escape(order.tableId)} · #${String(order.number).padStart(4, '0')} · ${time(order.closedAt)}</p>
+      </header>
+      ${order.lines.map(line => billLine(line)).join('')}
+      <div class="bill-row total"><span>Total</span><strong>${rp(total(order.lines))}</strong></div>
+      ${order.payments.map(item => `<div class="bill-row"><span>${methodNames[item.method]}${item.reference ? ' · ' + escape(item.reference) : ''}</span><strong>${rp(item.amount)}</strong></div>`).join('')}
+      ${state.actor ? '' : '<p class="hint">Struk simulasi</p>'}
+    </article>`, 'Cetak', async () => {
+    try {
+      await dialog.querySelector('.receipt-logo').decode()
+      window.print()
+    } catch {
+      notify('Logo belum bisa dimuat. Coba buka ulang struk sebelum mencetak.', true)
+    }
     return false
+  })
+  const width = dialog.querySelector('[name="receipt-width"]')
+  const receipt = dialog.querySelector('.receipt')
+  width.value = '80'
+  width.addEventListener('change', () => {
+    receipt.dataset.width = width.value
   })
 }
 
